@@ -90,18 +90,24 @@ EgyRacer is written in plain JavaScript and uses one library in the game: [Three
 - **The driving model** covers engine power, six automatic gears, tyre grip, braking, slopes and collisions. It is calculated at least 120 times per second, separately from the picture rate, so handling stays consistent.
 - **The sound is generated live** with the browser's Web Audio system. There are no sound files.
 
-### Build from source
+### Change the code (optional)
 
-You need [Node.js](https://nodejs.org). The source code is in [`src`](src).
+**To play, you don't need anything in this section.** Just [open the game online](https://ibrahimsobh.github.io/EgyRacer/), or download [`index.html`](index.html) and open it in your browser.
+
+This section is for people who want to change the game. `index.html` is not edited by hand: a small script builds it by packing the files in [`src`](src), the menu pictures and Three.js into one file. So you edit the files in `src`, then build a new `index.html`.
+
+You need [Node.js](https://nodejs.org), which runs the build script. It includes npm, which downloads Three.js and esbuild.
 
 ```sh
 cd src
-npm install
-npm run build          # writes ../index.html
-node drive.test.mjs    # checks driving and traffic on the Cairo Road
+npm install            # first time only: downloads Three.js and esbuild
+npm run build          # creates a new ../index.html
+node drive.test.mjs    # optional: checks driving and traffic on the Cairo Road
 ```
 
 To run the same checks on the Giza Road, set the environment variable `ROAD` to `giza` first.
+
+**Using an AI coding agent?** Describe the change you want, and ask the agent to edit the files in `src` and follow the steps above. Node.js still has to be installed on your computer.
 
 ## License
 
