@@ -4,7 +4,7 @@ A 3D driving game set in Egypt that runs in your web browser. Pick a road, pick 
 
 **[Play EgyRacer in your browser](https://ibrahimsobh.github.io/EgyRacer/)**
 
-![A red car on the Cairo Road bridge, with Cairo Tower ahead](docs/screenshots/cairo-day-bridge.jpg)
+[![EgyRacer: Cairo at night on one side, the pyramids of Giza by day on the other](docs/screenshots/title.jpg)](https://ibrahimsobh.github.io/EgyRacer/)
 
 There is no timer, no score and no opponent. EgyRacer is about the drive: the city, the desert, the light and the traffic.
 
@@ -25,19 +25,23 @@ Both roads are closed loops, so you can keep driving for as long as you like.
 
 5.6 km, two lanes in each direction. Downtown streets lined with shops, the corniche beside the Nile, a long bridge past Cairo Tower, a garden district and a tunnel.
 
+![The same moment on the Cairo bridge, half by day and half at night](docs/screenshots/cairo-day-to-night.jpg)
+
 | Day | Night |
-|---|---|
+|:---:|:---:|
 | ![Downtown Cairo by day](docs/screenshots/cairo-day-downtown.jpg) | ![Downtown Cairo at night, with lit shops](docs/screenshots/cairo-night-downtown.jpg) |
-| ![The bridge and Cairo Tower by day](docs/screenshots/cairo-day-bridge.jpg) | ![The bridge and Cairo Tower under the moon](docs/screenshots/cairo-night-bridge.jpg) |
+| <img src="docs/screenshots/cairo-day-bridge.jpg" alt="The bridge and Cairo Tower by day" width="240"> | <img src="docs/screenshots/cairo-night-bridge.jpg" alt="The bridge and Cairo Tower under the moon" width="240"> |
 
 ### Giza Road
 
 6 km, one lane in each direction. Sand dunes, the pyramids, palm trees, a small town, and the Smart Village with its glass offices, footbridge and glass pyramid.
 
+![The same moment in the Smart Village, half by day and half at night](docs/screenshots/smart-village-day-to-night.jpg)
+
 | Day | Night |
-|---|---|
+|:---:|:---:|
 | ![The pyramids by day](docs/screenshots/giza-day-pyramids.jpg) | ![The floodlit pyramids at night](docs/screenshots/giza-night-pyramids.jpg) |
-| ![The Smart Village by day](docs/screenshots/giza-day-smart-village.jpg) | ![The Smart Village at night, with the glowing glass pyramid](docs/screenshots/giza-night-smart-village.jpg) |
+| <img src="docs/screenshots/giza-day-smart-village.jpg" alt="The Smart Village by day" width="240"> | <img src="docs/screenshots/giza-night-smart-village.jpg" alt="The Smart Village at night, with the glowing glass pyramid" width="240"> |
 
 ## The car
 
