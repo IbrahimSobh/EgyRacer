@@ -88,3 +88,9 @@ node drive.test.mjs    # checks driving and traffic on the Cairo Road
 ```
 
 To run the same checks on the Giza Road, set the environment variable `ROAD` to `giza` first.
+
+## License
+
+[MIT](LICENSE) © 2026 Ibrahim Sobh. You may use, change and share the code, as long as you keep the copyright and license notice.
+
+The game includes [Three.js](https://threejs.org), which is also under the MIT License.

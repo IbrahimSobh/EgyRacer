@@ -30,6 +30,7 @@ let busy = false; const drive = async fresh => {
   if (busy) return; if (built()) return AR.game.go(fresh);
   busy = true; $('loadt').textContent = `Building the road: ${ROADS[opt.road].name}, ${opt.time}`; $('bar').firstElementChild.style.width = 0; $('load').hidden = false; $('menu').hidden = true; update();
   await new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));                     // let the loading screen appear first
+  if (document.readyState === 'loading') await new Promise(r => addEventListener('DOMContentLoaded', r, { once: true })); // on a slow connection the game code may still be arriving
   try { AR.game?.stop(); AR.game = null; delete window.__THREE__; const done = new Promise((ok, no) => { AR.ready = ok; AR.failed = no; }), s = document.createElement('script'); s.textContent = $('src').textContent; document.body.append(s); s.remove(); await done; $('load').hidden = true; if (test || !document.hasFocus()) AR.game.menu(true); else AR.game.go(true); }
   catch (e) { console.error(e); fail(e.plain || 'The game could not start: ' + e.message); }
   busy = false;
