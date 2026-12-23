@@ -25,21 +25,33 @@ Both roads are closed loops, so you can keep driving for as long as you like.
 
 5.6 km, two lanes in each direction. Downtown streets lined with shops, the corniche beside the Nile, a long bridge past Cairo Tower, a garden district and a tunnel.
 
-![The same moment on the Cairo bridge, half by day and half at night](docs/screenshots/cairo-day-to-night.jpg)
-
-| Day | Night |
-|:---:|:---:|
-| ![Downtown Cairo by day](docs/screenshots/cairo-day-downtown.jpg) | ![Downtown Cairo at night, with lit shops](docs/screenshots/cairo-night-downtown.jpg) |
+<table>
+  <tr>
+    <td rowspan="2"><img src="docs/screenshots/cairo-day-to-night.jpg" alt="The same moment on the Cairo bridge, half by day and half at night" width="392"></td>
+    <td><img src="docs/screenshots/cairo-day-downtown.jpg" alt="Downtown Cairo by day" width="178"></td>
+    <td><img src="docs/screenshots/cairo-night-downtown.jpg" alt="Downtown Cairo at night, with lit shops" width="178"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/cairo-day-bridge.jpg" alt="The bridge and Cairo Tower by day" width="178"></td>
+    <td><img src="docs/screenshots/cairo-night-bridge.jpg" alt="The bridge and Cairo Tower under the moon" width="178"></td>
+  </tr>
+</table>
 
 ### Giza Road
 
 6 km, one lane in each direction. Sand dunes, the pyramids, palm trees, a small town, and the Smart Village with its glass offices, footbridge and glass pyramid.
 
-![The same moment in the Smart Village, half by day and half at night](docs/screenshots/smart-village-day-to-night.jpg)
-
-| Day | Night |
-|:---:|:---:|
-| ![The pyramids by day](docs/screenshots/giza-day-pyramids.jpg) | ![The floodlit pyramids at night](docs/screenshots/giza-night-pyramids.jpg) |
+<table>
+  <tr>
+    <td rowspan="2"><img src="docs/screenshots/smart-village-day-to-night.jpg" alt="The same moment in the Smart Village, half by day and half at night" width="392"></td>
+    <td><img src="docs/screenshots/giza-day-pyramids.jpg" alt="The pyramids by day" width="178"></td>
+    <td><img src="docs/screenshots/giza-night-pyramids.jpg" alt="The floodlit pyramids at night" width="178"></td>
+  </tr>
+  <tr>
+    <td><img src="docs/screenshots/giza-day-smart-village.jpg" alt="The Smart Village by day" width="178"></td>
+    <td><img src="docs/screenshots/giza-night-smart-village.jpg" alt="The Smart Village at night, with the glowing glass pyramid" width="178"></td>
+  </tr>
+</table>
 
 ## The car
 
