@@ -30,7 +30,6 @@ Both roads are closed loops, so you can keep driving for as long as you like.
 | Day | Night |
 |:---:|:---:|
 | ![Downtown Cairo by day](docs/screenshots/cairo-day-downtown.jpg) | ![Downtown Cairo at night, with lit shops](docs/screenshots/cairo-night-downtown.jpg) |
-| <img src="docs/screenshots/cairo-day-bridge.jpg" alt="The bridge and Cairo Tower by day" width="240"> | <img src="docs/screenshots/cairo-night-bridge.jpg" alt="The bridge and Cairo Tower under the moon" width="240"> |
 
 ### Giza Road
 
@@ -41,7 +40,6 @@ Both roads are closed loops, so you can keep driving for as long as you like.
 | Day | Night |
 |:---:|:---:|
 | ![The pyramids by day](docs/screenshots/giza-day-pyramids.jpg) | ![The floodlit pyramids at night](docs/screenshots/giza-night-pyramids.jpg) |
-| <img src="docs/screenshots/giza-day-smart-village.jpg" alt="The Smart Village by day" width="240"> | <img src="docs/screenshots/giza-night-smart-village.jpg" alt="The Smart Village at night, with the glowing glass pyramid" width="240"> |
 
 ## The car
 
