@@ -91,6 +91,6 @@ To run the same checks on the Giza Road, set the environment variable `ROAD` to 
 
 ## License
 
-[MIT](LICENSE) © 2026 Ibrahim Sobh. You may use, change and share the code, as long as you keep the copyright and license notice.
+[MIT](LICENSE) © 2026 EgyRacer contributors. You may use, change and share the code, as long as you keep the copyright and license notice.
 
 The game includes [Three.js](https://threejs.org), which is also under the MIT License.
