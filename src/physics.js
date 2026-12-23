@@ -5,7 +5,7 @@ const GR = [3.2, 2.12, 1.56, 1.2, .97, .80], FD = 3.7, WR = .34, MASS = 1450, G 
 const GIZA = Q.GIZA;                                                 // no fence there: loose sand or grass, then a bank
 const torque = r => 300 + 190 * ss(1200, 4800, r) - 90 * ss(6400, 8000, r);
 export const sideLimit = s => GIZA ? 7.7 : Q.tunnel(s) ? 6.5 : 6.95;
-export function newCar(s = 20, u = Q.LANES.at(-1)) { const p = Q.at(s, u); return { s, u, x: p[0], y: p[1], z: p[2], h: Q.heading(s), vf: 0, vl: 0, r: 0, gear: 1, rpm: 950, rpmS: 950, thr: 0, brk: 0, st: 0, shiftT: 0, scrape: 0, slide: 0, sand: 0, roll: 0, pitch: 0, lap: 0, dist: 0, ev: [] }; }
+export function newCar(s = Q.START, u = Q.LANES.at(-1)) { const p = Q.at(s, u); return { s, u, x: p[0], y: p[1], z: p[2], h: Q.heading(s), vf: 0, vl: 0, r: 0, gear: 1, rpm: 950, rpmS: 950, thr: 0, brk: 0, st: 0, shiftT: 0, scrape: 0, slide: 0, sand: 0, roll: 0, pitch: 0, lap: 0, dist: 0, ev: [] }; }
 // Full steering at any speed is a share of what the tyres can hold, so a light tap always gives a light turn.
 const steerMax = (v, maxR, help) => Math.min(Math.abs(v) * Math.tan(.55) / 2.45, maxR * (help ? mix(.94, .74, ss(18, 60, Math.abs(v))) : .94));
 export function step(c, inp, dt, help = true) {

@@ -4,6 +4,8 @@ import { mix, cl, ss, fbm, vn, TAU } from './util.js';
 export const ROAD = (globalThis.process?.env?.ROAD || globalThis.AR?.opt.road) === 'giza' ? 'giza' : 'cairo', GIZA = ROAD === 'giza';
 // Middle of each lane, in metres from the centre line. Cairo has two lanes each way, Giza has one.
 export const LANES = GIZA ? [1.95] : [1.95, 5.5];
+// Where a drive starts, in metres along the road: Giza beside the great pyramid, before the Smart Village; Cairo on the bridge, facing Cairo Tower.
+export const START = GIZA ? 1290 : 1575;
 export const NIGHT = globalThis.AR?.opt.time === 'night';
 const rad = t => { const w = 1 - .8 * ss(1.55, 1.8, t) * (1 - ss(2.45, 2.75, t));
   return 800 + 90 * Math.sin(2 * t + .6) + w * (52 * Math.sin(5 * t + 1) + 20 * Math.sin(9 * t + 2) + 9 * Math.sin(16 * t)); };
