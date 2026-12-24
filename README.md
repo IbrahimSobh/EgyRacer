@@ -10,10 +10,10 @@ There is no timer, no score and no opponent. EgyRacer is about the drive: the ci
 
 ## Play
 
-1. Open **[ibrahimsobh.github.io/EgyRacer](https://ibrahimsobh.github.io/EgyRacer/)** on a computer with a keyboard, in a browser such as Chrome or Edge.
+1. Open **[ibrahimsobh.github.io/EgyRacer](https://ibrahimsobh.github.io/EgyRacer/)** on a computer with a keyboard, or on a phone or tablet.
 2. Choose your road, time, vehicle and colour, then press **Drive**.
 
-The whole game is a single file of about 4 MB. There is nothing to install. To play without an internet connection, download [`index.html`](index.html) and open it in your browser. A computer with a graphics card gives the sharpest picture.
+The whole game is a single file of about 4 MB. There is nothing to install. To play without an internet connection, download [`index.html`](index.html) and open it in your browser. A computer with a graphics card gives the sharpest picture. On a phone, hold it sideways to drive.
 
 ![The start menu](docs/screenshots/start-menu.jpg)
 
@@ -67,6 +67,8 @@ Each vehicle comes in eight colours. You can change the vehicle and the colour a
 | <kbd>C</kbd> | Change camera: far, side, close, hood or bumper |
 | <kbd>R</kbd> | Put the vehicle back on the road |
 | <kbd>Esc</kbd> | Pause and open the menu |
+
+On a phone or tablet, slide your left thumb to steer and hold **Go** or **Brake** with your right thumb. Buttons at the top put the vehicle back on the road, change the camera, sound the horn and pause.
 
 ![Left: the side camera shows the back and the left side of the cargo truck. Right: the car after hard braking, with two dark tyre marks behind it](docs/screenshots/side-camera-and-braking.webp)
 

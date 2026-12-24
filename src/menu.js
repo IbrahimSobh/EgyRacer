@@ -11,7 +11,8 @@ if (opt.road === 'egypt') opt.road = 'giza'; if (!ROADS[opt.road]) opt.road = 'c
 if (opt.time !== 'night') opt.time = 'day'; if (!COLORS[opt.color]) opt.color = 1; if (!RIDES[opt.ride]) opt.ride = 'car';
 
 // Shared with the game (main.js): the choices, and "game" once a road is built.
-const AR = globalThis.AR = { opt, save, test, COLORS, game: null, update };
+// touch: the main way to point is a finger, as on phones and tablets.
+const AR = globalThis.AR = { opt, save, test, COLORS, game: null, update, touch: matchMedia('(pointer:coarse)').matches }; document.documentElement.classList.toggle('touch', AR.touch);
 const built = () => !!AR.game && AR.game.road === opt.road && AR.game.time === opt.time;   // is the chosen road the one already built?
 
 // ---------- pictures ----------
@@ -38,7 +39,12 @@ let busy = false; const drive = async fresh => {
   catch (e) { console.error(e); fail(e.plain || 'The game could not start: ' + e.message); }
   busy = false;
 };
-$('go').onclick = () => drive(false); $('restart').onclick = () => drive(true);
+// Phones allow sound, the full screen and turning the picture sideways only right after a touch, so all three are asked for here. A phone that refuses still plays.
+const ready = () => {
+  if (!AR.touch) return; if (!built() && !busy) try { AR.sound = new (window.AudioContext || window.webkitAudioContext)(); AR.sound.resume().catch(() => { }); } catch { }
+  const o = screen.orientation, d = document.documentElement; if (o?.lock && d.requestFullscreen && !document.fullscreenElement) d.requestFullscreen({ navigationUI: 'hide' }).then(() => o.lock('landscape')).catch(() => { });
+};
+$('go').onclick = () => { ready(); drive(false); }; $('restart').onclick = () => { ready(); drive(true); }; $('back').onclick = () => AR.game.menu(true); $('more').onclick = () => document.querySelector('.set').scrollIntoView({ block: 'center', behavior: 'smooth' });
 
 // ---------- choices ----------
 for (const b of document.querySelectorAll('[data-road]')) b.onclick = () => { opt.road = b.dataset.road; save(); update(); };
@@ -64,4 +70,4 @@ const warm = () => {
 };
 if (!test) addEventListener('DOMContentLoaded', () => setTimeout(warm, 200));
 
-showCar(); update(); if (test) addEventListener('DOMContentLoaded', () => drive(false)); else { $('menu').hidden = false; $('go').focus(); }
+showCar(); update(); if (test) addEventListener('DOMContentLoaded', () => drive(false)); else { $('menu').hidden = false; if (!AR.touch) $('go').focus(); }

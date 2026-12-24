@@ -11,6 +11,7 @@ import { makeMarks } from './marks.js';
 import { turntable } from './turntable.js';
 import { makeHud } from './hud.js';
 import { makeAudio } from './audio.js';
+import { makeTouch } from './touch.js';
 import { newCar, step, autopilot } from './physics.js';
 import * as Q from './route.js';
 import { makeNight } from './night.js';
@@ -29,10 +30,10 @@ async function start() {
   let ren; try { ren = new T.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' }); } catch (e) { throw Object.assign(e, { plain: 'This browser cannot show 3D graphics. Turn on hardware acceleration in the browser settings, then reload.' }); }
   ren.outputColorSpace = T.LinearSRGBColorSpace; ren.toneMapping = T.NoToneMapping; ren.shadowMap.enabled = true; ren.shadowMap.type = T.PCFShadowMap; ren.info.autoReset = false; ren.debug.checkShaderErrors = location.hash.startsWith('#shaders'); ren.setPixelRatio(1); $('view').append(ren.domElement);
   const progress = async p => { $('bar').firstElementChild.style.width = p * 100 + '%'; await new Promise(r => setTimeout(r, 0)); };
-  await progress(.03); const post = makePost(ren, Q.NIGHT), world = await buildWorld(ren, progress), sc = world.scene, hud = makeHud(world), fx = makeParticles(), marks = makeMarks(); sc.add(fx.mesh, marks.mesh);
+  await progress(.03); const post = makePost(ren, Q.NIGHT), world = await buildWorld(ren, progress), sc = world.scene, hud = makeHud(world, AR.touch), fx = makeParticles(), marks = makeMarks(); sc.add(fx.mesh, marks.mesh);
   // ---------- car ----------
   const rig = new T.Group(); sc.add(rig); let car, U, K;
-  const blobC = document.createElement('canvas'); blobC.width = 64; blobC.height = 128; { const x = blobC.getContext('2d'); x.filter = 'blur(7px)'; x.fillStyle = '#000'; x.fillRect(12, 12, 40, 104); } const blob = new T.Mesh(new T.PlaneGeometry(2.9, 5.6), new T.MeshBasicMaterial({ map: new T.CanvasTexture(blobC), transparent: true, opacity: .82, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); blob.rotation.x = -Math.PI / 2; blob.position.y = .025; rig.add(blob);
+  const blobC = document.createElement('canvas'); blobC.width = 64; blobC.height = 128; { const x = blobC.getContext('2d'); x.fillStyle = '#000'; if ('filter' in x) { x.filter = 'blur(7px)'; x.fillRect(12, 12, 40, 104); } else { x.shadowColor = '#000'; x.shadowBlur = 14; x.shadowOffsetX = 200; x.fillRect(-188, 12, 40, 104); } } const blob = new T.Mesh(new T.PlaneGeometry(2.9, 5.6), new T.MeshBasicMaterial({ map: new T.CanvasTexture(blobC), transparent: true, opacity: .82, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); blob.rotation.x = -Math.PI / 2; blob.position.y = .025; rig.add(blob);
   const traffic = makeTraffic(), cars = makeVehicles(sc, traffic.list, blob.material.map), shade = makeSunShadows(sc, SUN, traffic.list.length + 1), night = Q.NIGHT ? makeNight(sc, world, cars) : null;
   // Puts the chosen vehicle on the road. Each one is built the first time it is chosen, then kept.
   const garage = {}, paint = i => U.setColor(COLORS[i][1], COLORS[i][2]);
@@ -52,7 +53,7 @@ async function start() {
     world.refl.mat.value.set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1).multiply(vc.projectionMatrix).multiply(vc.matrixWorldInverse.copy(vc.matrixWorld).invert());
     plane.setFromNormalAndCoplanarPoint(nrm, p0).applyMatrix4(vc.matrixWorldInverse); cp.set(plane.normal.x, plane.normal.y, plane.normal.z, plane.constant); const m = vc.projectionMatrix.elements; q4.set((Math.sign(cp.x) + m[8]) / m[0], (Math.sign(cp.y) + m[9]) / m[5], -1, (1 + m[10]) / m[14]); cp.multiplyScalar(2 / cp.dot(q4)); m[2] = cp.x; m[6] = cp.y; m[10] = cp.z + 1; m[14] = cp.w; vc.projectionMatrixInverse.copy(vc.projectionMatrix).invert(); };
   // ---------- size and automatic quality ----------
-  let scale = .75, W = 0, H = 0, avg = 20, hold = 0, ceil = 1; const fit = () => { W = innerWidth; H = innerHeight; ren.setSize(W, H); cam.aspect = W / H; const q = QUAL[opt.quality]; scale = cl(scale, q.min, Math.min(q.max, ceil)); const base = Math.min(1, 1920 / W); post.resize(W * base * scale, H * base * scale, opt.quality === 'auto' && scale < .62 ? { ...q, samples: 0, refl: .34 } : q); }; on('resize', fit);
+  let scale = .75, W = 0, H = 0, avg = 20, hold = 0, ceil = 1; const fit = () => { W = innerWidth; H = innerHeight; ren.setSize(W, H); cam.aspect = W / H; const q = QUAL[opt.quality]; scale = cl(scale, q.min, Math.min(q.max, ceil)); const base = Math.min(1, 1920 / W); post.resize(W * base * scale, H * base * scale, opt.quality === 'auto' && scale < .62 ? { ...q, samples: 0, refl: .34 } : q); }; on('resize', () => { fit(); if (AR.touch && playing && paused) draw(0); }); // turning a phone while paused would leave the picture empty
   let retry = 0; const adapt = ms => { avg += (Math.min(ms, 50) - avg) * .04; hold -= ms; retry += ms; if (opt.quality !== 'auto' || hold > 0) return; if (retry > 25000) { ceil = Math.min(1, ceil + .07); retry = 0; } // try a sharper picture now and then
     if (avg > 24 && scale > .46) { ceil = Math.max(.45, scale - .07); scale = ceil; fit(); hold = 1800; avg = 18; retry = 0; } else if (avg < 18.5 && scale < ceil - .01) { scale = Math.min(ceil, scale + .07); fit(); hold = 2500; } };
   // ---------- one picture ----------
@@ -72,11 +73,20 @@ async function start() {
     fx.step(dt, c.y); };
   // ---------- input and menu ----------
   const map = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', Space: 'hand', KeyH: 'honk' }; let toastT = 0; const toast = t => { $('toast').textContent = t; $('toast').style.opacity = 1; toastT = 1.6; };
-  const menu = open => { paused = open; $('menu').hidden = !open; AR.update(); hud.show(!open); if (audio) audio.mute(open ? 0 : 1); if (open) { for (const k in keys) keys[k] = 0; $('go').focus(); } };
-  const go = async again => { if (!playing || again) { c = fresh(); traffic.reset(c); camH = c.h; playing = true; hold = 1500; } menu(false); document.activeElement?.blur(); try { audio ??= makeAudio(); audio.vehicle(K); audio.volume(opt.volume); audio.mute(1); await audio.resume(); } catch (e) { console.warn('Sound is not available', e); } };
+  // On a phone the road is only driven with the phone held sideways. "wait" is true until it is turned.
+  const upright = matchMedia('(orientation:portrait)'), wait = () => AR.touch && upright.matches;
+  const menu = open => { paused = open; $('menu').hidden = !open; AR.update(); hud.show(!open); document.body.classList.toggle('road', !open); touch?.show(!open); if (audio) audio.mute(open || wait() ? 0 : 1); if (open) { for (const k in keys) keys[k] = 0; if (!AR.touch) $('go').focus(); } };
+  const go = async again => { if (!playing || again) { c = fresh(); traffic.reset(c); camH = c.h; playing = true; hold = 1500; } menu(false); document.activeElement?.blur(); try { audio ??= makeAudio(AR.sound?.state === 'closed' ? undefined : AR.sound); audio.vehicle(K); audio.volume(opt.volume); audio.mute(wait() ? 0 : 1); await audio.resume(); } catch (e) { console.warn('Sound is not available', e); } };
+  const camera = () => { opt.cam = NEXT[opt.cam] ?? 0; save(); toast(CAMS[opt.cam] + ' camera'); }, rescue = () => { const n = fresh(c.s); n.lap = c.lap; n.dist = c.dist; c = n; camH = c.h; traffic.clear(c); toast('Back on the road'); };
   on('keydown', e => { if (map[e.code]) { if (!paused) { keys[map[e.code]] = 1; e.preventDefault(); } return; } if (e.repeat) return; if (e.code === 'Escape' && playing) { if (paused) { opt.road = Q.ROAD; opt.time = TIME; save(); } menu(!paused); } // Escape goes back to the road being driven
-    if (paused) return; if (e.code === 'KeyC') { opt.cam = NEXT[opt.cam] ?? 0; save(); toast(CAMS[opt.cam] + ' camera'); } if (e.code === 'KeyR') { const n = fresh(c.s); n.lap = c.lap; n.dist = c.dist; c = n; camH = c.h; traffic.clear(c); toast('Back on the road'); } });
+    if (paused) return; if (e.code === 'KeyC') camera(); if (e.code === 'KeyR') rescue(); });
   on('keyup', e => { if (map[e.code]) keys[map[e.code]] = 0; }); on('blur', () => { if (playing && !paused && !test) menu(true); });
+  const touch = AR.touch ? makeTouch(keys, { pause: () => menu(true), camera, rescue }, off.signal) : null;
+  if (touch) {
+    const leave = () => { if (playing && !paused) menu(true); }, signal = off.signal; document.addEventListener('visibilitychange', () => { if (document.hidden) leave(); }, { signal });
+    upright.addEventListener('change', () => { if (upright.matches) leave(); else if (playing && !paused) audio?.mute(1); }, { signal });
+    for (const n of ['pointerup', 'touchend']) on(n, () => { if (audio && !paused && audio.ac.state !== 'running') audio.resume().catch(() => { }); }); // some phones only allow sound right after a touch
+  }
   // What the start menu can ask of the game. "stop" clears everything away before another road is built.
   const changed = key => { if (key === 'volume') audio?.volume(opt.volume); if (key === 'quality') { ceil = 1; scale = opt.quality === 'auto' ? .75 : 1; fit(); } };
   const stop = () => { dead = true; off.abort(); audio?.ac.close(); document.querySelectorAll('.hud').forEach(e => e.remove()); ren.dispose(); ren.forceContextLoss(); ren.domElement.remove(); };
@@ -84,7 +94,7 @@ async function start() {
   { const gl = ren.getContext(), x = gl.getExtension('WEBGL_debug_renderer_info'), n = x ? gl.getParameter(x.UNMASKED_RENDERER_WEBGL) : ''; if (/intel/i.test(n) && !/arc/i.test(n)) $('chip').hidden = false; }
   // ---------- main loop ----------
   let last = 0, hudT = 0, bot = false; const sim = dt => { const inp = !playing || bot ? autopilot(c, Math.min(playing ? 62 : 25, traffic.follow(c))) : { steer: (keys.right || 0) - (keys.left || 0), up: keys.up || 0, down: keys.down || 0, hand: !!keys.hand }; if (playing && paused) return; const n = Math.max(1, Math.ceil(dt * 120)); for (let i = 0; i < n; i++) { step(c, inp, dt / n, opt.help); traffic.step(dt / n, c); traffic.collide(c); } for (const [k, v] of c.ev) { if (!audio) continue; audio[k](v); } c.ev.length = 0; for (const [k, v, q] of traffic.ev) if (audio) audio[k](v, cl((q.u - c.u) / 5, -.8, .8), q.kind); traffic.ev.length = 0; tt += dt; effects(dt); };
-  const frame = now => { if (dead) return; requestAnimationFrame(frame); if (test && window.__stop) return; if (!playing && !test) { last = now; return; }
+  const frame = now => { if (dead) return; requestAnimationFrame(frame); if (test && window.__stop) return; if (!playing && !test || playing && !paused && wait()) { last = now; return; }
     const ms = Math.min(200, now - last); last = now; const dt = Math.min(.05, ms / 1000); sim(dt); if (!(playing && paused)) { draw(dt); if (playing) adapt(ms); } if (playing && !paused && (hudT += ms) > 30) { hudT = 0; hud.draw(c, opt.unit, 'TOUR'); } audio?.update(c, md.tunnel || 0, keys.honk); if (toastT > 0 && (toastT -= dt) <= 0) $('toast').style.opacity = 0; };
   if (opt.quality !== 'auto') scale = 1; fit(); world.show(c.s); await progress(1);
   if (test) window.__t = { marks, get c() { return c; }, set c(v) { c = v; camH = v.h; }, newCar: fresh, ride, rig, traffic, cars, world, cam, sim, draw, opt, fit, post, ren, hud, keys, go, menu, paint, bot(v) { bot = v; }, get scale() { return scale; }, set scale(v) { scale = v; ceil = 1; fit(); }, get avg() { return avg; }, Q, mirrorTarget: () => post.refl };

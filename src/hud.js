@@ -1,9 +1,10 @@
 // The round road map (bottom left) and the engine-speed dial (bottom right).
 import * as Q from './route.js';
 import { fbm, cl, mix } from './util.js';
-export function makeHud(world) {
+// On a phone the thumbs need the bottom corners: a small map goes to the top left, and a plain number shows the speed.
+export function makeHud(world, touch) {
   const mk = (w, css) => { const c = document.createElement('canvas'), d = Math.min(2, devicePixelRatio || 1); c.width = c.height = w * d; c.style.cssText = `position:fixed;width:${w}px;height:${w}px;pointer-events:none;${css}`; c.className = 'hud'; document.body.append(c); const x = c.getContext('2d'); x.scale(d, d); return x; };
-  const m = mk(240, 'left:22px;bottom:20px'), g = mk(260, 'right:22px;bottom:14px');
+  const m = mk(240, touch ? '' : 'left:22px;bottom:20px'), g = touch ? null : mk(260, 'right:22px;bottom:14px'), num = touch && document.createElement('div'); if (num) { m.canvas.id = 'map'; num.id = 'speed'; num.className = 'hud'; num.innerHTML = '<b></b><span></span>'; document.body.append(num); }
   // Draw the whole landscape once: lake, height lines and road.
   const M0 = world.map, D = 3.5, S = 1400, G = world.grid, k = S / (G.HX * 2), big = document.createElement('canvas'); big.width = big.height = S; const b = big.getContext('2d'), im = b.createImageData(S, S), hAt = (px, py) => { const fx = px / S * (G.n - 1), fy = py / S * (G.n - 1), i = Math.min(G.n - 2, fx | 0), j = Math.min(G.n - 2, fy | 0), u = fx - i, v = fy - j, o = j * G.n + i; return mix(mix(G.h[o], G.h[o + 1], u), mix(G.h[o + G.n], G.h[o + G.n + 1], u), v); };
   const H = new Float32Array(S * S); for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) H[y * S + x] = hAt(x, y);
@@ -20,6 +21,7 @@ export function makeHud(world) {
          m.beginPath(); m.moveTo(X - r, Y + r * .7); m.lineTo(X, Y - r * .8); m.lineTo(X + r, Y + r * .7); m.closePath(); m.fillStyle = kind === 'glass' ? '#8fd0f0' : '#e3b565'; m.fill(); m.beginPath(); m.moveTo(X, Y - r * .8); m.lineTo(X + r, Y + r * .7); m.lineTo(X + r * .25, Y + r * .7); m.closePath(); m.fillStyle = kind === 'glass' ? '#3f86ad' : '#a87a3a'; m.fill(); }
       m.strokeStyle = '#f2f0ead8'; m.lineWidth = 1.4; m.beginPath(); m.arc(0, 0, 105, 0, 7); m.stroke(); m.lineWidth = 1.2; for (let i = 0; i < 16; i++) { const a = i / 16 * 6.2832 - c.h; m.beginPath(); m.moveTo(...pol(105, a)); m.lineTo(...pol(i % 2 ? 101 : 97, a)); m.stroke(); }
       m.beginPath(); m.moveTo(0, 12); m.lineTo(11, 40); m.lineTo(0, 33); m.lineTo(-11, 40); m.closePath(); m.fillStyle = '#fff'; m.fill(); m.strokeStyle = '#111'; m.stroke(); const n = pol(105, -c.h); m.beginPath(); m.arc(n[0], n[1], 10.5, 0, 7); m.fillStyle = '#1b2022'; m.fill(); m.strokeStyle = '#f2f0ea'; m.stroke(); m.fillStyle = '#fff'; m.textAlign = 'center'; m.font = font(13, 700); m.fillText('N', n[0], n[1] + 4.8); m.restore();
+      if (num) { num.firstChild.textContent = Math.round(Math.abs(c.vf) * (unit === 'MPH' ? 2.23694 : 3.6)); num.lastChild.textContent = c.vf < -.5 ? unit + ' R' : unit; return; }
       // dial
       g.clearRect(0, 0, 260, 260); g.save(); g.translate(130, 132); const gr = g.createRadialGradient(0, 0, 0, 0, 0, 117); gr.addColorStop(0, '#0a0d0fb0'); gr.addColorStop(.8, '#0a0d0f80'); gr.addColorStop(1, '#0a0d0f55'); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, 117, 0, 7); g.fill();
       const arc = (a, e, w, col) => { g.beginPath(); g.arc(0, 0, 117, A(a) - Math.PI / 2, A(e) - Math.PI / 2); g.lineWidth = w; g.strokeStyle = col; g.stroke(); }, r = cl(c.rpmS / 1000, 0, 8); arc(0, 8, 1.2, '#f2f0ea99'); arc(0, r, 3.4, '#fff'); arc(7, 8, 3.4, '#ff4a35'); g.textAlign = 'center';
