@@ -25,13 +25,13 @@ Both roads are closed loops, so you can keep driving for as long as you like.
 
 5.6 km, two lanes in each direction. Downtown streets lined with shops, the corniche beside the Nile, a long bridge past Cairo Tower, a garden district and a tunnel.
 
-![Cairo Road by day and at night: a large picture of the bridge, half by day and half at night, beside four small ones of downtown and Cairo Tower](docs/screenshots/cairo-road.webp)
+![Cairo Road by day and at night: a large picture of the bridge, half by day and half at night, beside four small ones of the cargo truck and the microbus downtown, and the pickup and the box truck near Cairo Tower](docs/screenshots/cairo-road.webp)
 
 ### Giza Road
 
 6 km, one lane in each direction. Sand dunes, the pyramids, palm trees, a small town, and the Smart Village with its glass offices, footbridge and glass pyramid.
 
-![Giza Road by day and at night: a large picture of the Smart Village, half by day and half at night, beside four small ones of the pyramids and the glass pyramid](docs/screenshots/giza-road.webp)
+![Giza Road by day and at night: a large picture of the Smart Village, half by day and half at night, beside four small ones of the microbus and the cargo truck at the pyramids, and the car and the box truck near the glass pyramid](docs/screenshots/giza-road.webp)
 
 ## The vehicles
 
@@ -67,6 +67,10 @@ Each vehicle comes in eight colours. You can change the vehicle and the colour a
 | <kbd>C</kbd> | Change camera: far, side, close, hood or bumper |
 | <kbd>R</kbd> | Put the vehicle back on the road |
 | <kbd>Esc</kbd> | Pause and open the menu |
+
+![Left: the side camera shows the back and the left side of the cargo truck. Right: the car after hard braking, with two dark tyre marks behind it](docs/screenshots/side-camera-and-braking.webp)
+
+The side camera shows the vehicle from behind and a little to the left. Hard braking leaves tyre marks that fade.
 
 The menu also has settings for graphics quality, km/h or mph, sound volume and steering help.
 
