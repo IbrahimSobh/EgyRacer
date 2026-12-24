@@ -13,9 +13,17 @@ There is no timer, no score and no opponent. EgyRacer is about the drive: the ci
 1. Open **[ibrahimsobh.github.io/EgyRacer](https://ibrahimsobh.github.io/EgyRacer/)** on a computer with a keyboard, or on a phone or tablet.
 2. Choose your road, time, vehicle and colour, then press **Drive**.
 
-The whole game is a single file of about 4 MB. There is nothing to install. To play without an internet connection, download [`index.html`](index.html) and open it in your browser. A computer with a graphics card gives the sharpest picture. On a phone, hold it sideways to drive.
+The whole game is a single file of about 4 MB. There is nothing to install. To play without an internet connection, download [`index.html`](index.html) and open it in your browser. A computer with a graphics card gives the sharpest picture.
 
 ![The start menu](docs/screenshots/start-menu.jpg)
+
+## On your phone
+
+The same link works on phones and tablets, and the game switches to touch controls by itself. Choose your road and vehicle, press **Drive**, and turn the phone sideways.
+
+![EgyRacer on a phone: the start menu on a phone held upright, and the microbus on the bridge in Cairo on a phone held sideways, with the steering slider on the left and the Brake and Go buttons on the right](docs/screenshots/phone.webp)
+
+The computer and the phone have the same roads, vehicles and colours. On a phone, the map moves to the top left and the speed is shown as a number, so your thumbs have room.
 
 ## The roads
 
@@ -57,6 +65,8 @@ Each vehicle comes in eight colours. You can change the vehicle and the colour a
 
 ## Controls
 
+### On a computer
+
 | Key | Action |
 |---|---|
 | <kbd>↑</kbd> | Accelerate |
@@ -68,7 +78,16 @@ Each vehicle comes in eight colours. You can change the vehicle and the colour a
 | <kbd>R</kbd> | Put the vehicle back on the road |
 | <kbd>Esc</kbd> | Pause and open the menu |
 
-On a phone or tablet, slide your left thumb to steer and hold **Go** or **Brake** with your right thumb. Once the vehicle has stopped, the **Brake** button becomes **Reverse**. Buttons at the top put the vehicle back on the road, change the camera, sound the horn and pause.
+### On a phone or tablet
+
+![The touch controls on a phone: slide to steer at the bottom left, Brake and Go at the bottom right, the map at the top left, the speed at the top, and buttons for back on the road, camera, horn and pause at the top right](docs/screenshots/phone-controls.webp)
+
+| Touch | Action |
+|---|---|
+| Left thumb, slide left or right | Steer; a small slide gives a gentle turn |
+| Hold **Go** | Accelerate |
+| Hold **Brake** | Brake; once the vehicle has stopped, the button becomes **Reverse** |
+| Buttons at the top right | Back on the road, camera, horn, pause |
 
 ![Left: the side camera shows the back and the left side of the cargo truck. Right: the car after hard braking, with two dark tyre marks behind it](docs/screenshots/side-camera-and-braking.webp)
 
@@ -79,12 +98,13 @@ The menu also has settings for graphics quality, km/h or mph, sound volume and s
 ## Features
 
 - **Traffic** that keeps to its lane, slows for bends, sounds the horn and reacts when hit: taxis, vans, pickups, lorries and more.
+- **Touch controls** on phones and tablets, with a menu and a map that fit a small screen.
 - **Five vehicles**, each with its own weight, engine power, grip, cameras, engine sound and horn. The chosen vehicle turns in the menu, so you can see it from every side.
 - **Brake lamps** that light up when you brake or pull the handbrake.
 - **Hard braking** above 80 km/h makes the tyres screech and smoke, and leaves dark marks on the road that fade after about 20 seconds.
 - **A turning road map** with landmarks, and a dial with speed, gear and engine speed.
 - **Sound** for the engine, gear changes, tyres, brakes, horn, wind, bumps and passing vehicles, with an echo in the tunnel.
-- **Automatic graphics quality** that adjusts the picture to keep the game smooth on your computer.
+- **Automatic graphics quality** that adjusts the picture to keep the game smooth on your device.
 
 ## How it works
 
