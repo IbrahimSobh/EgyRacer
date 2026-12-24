@@ -68,7 +68,7 @@ Each vehicle comes in eight colours. You can change the vehicle and the colour a
 | <kbd>R</kbd> | Put the vehicle back on the road |
 | <kbd>Esc</kbd> | Pause and open the menu |
 
-On a phone or tablet, slide your left thumb to steer and hold **Go** or **Brake** with your right thumb. Buttons at the top put the vehicle back on the road, change the camera, sound the horn and pause.
+On a phone or tablet, slide your left thumb to steer and hold **Go** or **Brake** with your right thumb. Once the vehicle has stopped, the **Brake** button becomes **Reverse**. Buttons at the top put the vehicle back on the road, change the camera, sound the horn and pause.
 
 ![Left: the side camera shows the back and the left side of the cargo truck. Right: the car after hard braking, with two dark tyre marks behind it](docs/screenshots/side-camera-and-braking.webp)
 
