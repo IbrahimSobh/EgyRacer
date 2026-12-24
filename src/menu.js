@@ -5,10 +5,10 @@ const $ = i => document.getElementById(i), test = location.hash.startsWith('#tes
 const COLORS = [['Lake grey', 0x76828e, .62], ['Red', 0xb01016, .45], ['Nile blue', 0x1c5fa8, .6], ['Desert yellow', 0xe6a90c, .3], ['White', 0xe4e4df, .15], ['Black', 0x15171a, .5], ['Orange', 0xd9660a, .35], ['Green', 0x0f5a3a, .5]];
 const ROADS = { cairo: { name: 'Cairo Road', day: 'Downtown, the Nile and Cairo Tower in the late afternoon', night: 'City lights on the Nile under the moon' }, giza: { name: 'Giza Road', day: 'Pyramids and the Smart Village on a sunny morning', night: 'Floodlit pyramids and the glowing glass pyramid' } };
 let store = {}; try { store = JSON.parse(localStorage.getItem('egyracer') || localStorage.getItem('autoracer') || '{}') || {}; } catch { }
-const opt = { color: 1, ride: 'car', quality: 'auto', unit: 'KM/H', volume: .8, help: true, cam: 0, road: 'cairo', time: 'day', ...store }, save = () => { try { localStorage.setItem('egyracer', JSON.stringify(opt)); } catch { } };
+const opt = { color: 1, ride: 'car', quality: 'auto', unit: 'KM/H', volume: .8, help: true, steerby: 'slide', cam: 0, road: 'cairo', time: 'day', ...store }, save = () => { try { localStorage.setItem('egyracer', JSON.stringify(opt)); } catch { } };
 if (test) { opt.road = /cairo|giza/.exec(location.hash)?.[0] || opt.road; opt.time = /night|day/.exec(location.hash)?.[0] || opt.time; }
 if (opt.road === 'egypt') opt.road = 'giza'; if (!ROADS[opt.road]) opt.road = 'cairo'; // "egypt" and "lake" were the earlier names
-if (opt.time !== 'night') opt.time = 'day'; if (!COLORS[opt.color]) opt.color = 1; if (!RIDES[opt.ride]) opt.ride = 'car';
+if (opt.time !== 'night') opt.time = 'day'; if (!COLORS[opt.color]) opt.color = 1; if (!RIDES[opt.ride]) opt.ride = 'car'; if (opt.steerby !== 'tilt') opt.steerby = 'slide';
 
 // Shared with the game (main.js): the choices, and "game" once a road is built.
 // touch: the main way to point is a finger, as on phones and tablets.
@@ -44,14 +44,16 @@ const ready = () => {
   if (!AR.touch) return; if (!built() && !busy) try { AR.sound = new (window.AudioContext || window.webkitAudioContext)(); AR.sound.resume().catch(() => { }); } catch { }
   const o = screen.orientation, d = document.documentElement; if (o?.lock && d.requestFullscreen && !document.fullscreenElement) d.requestFullscreen({ navigationUI: 'hide' }).then(() => o.lock('landscape')).catch(() => { });
 };
-$('go').onclick = () => { ready(); drive(false); }; $('restart').onclick = () => { ready(); drive(true); }; $('back').onclick = () => AR.game.menu(true); $('more').onclick = () => document.querySelector('.set').scrollIntoView({ block: 'center', behavior: 'smooth' });
+// An iPhone asks the player before it tells a page how it is held. Driving starts after the answer; after a "no" the slider comes back by itself (tilt.js).
+const press = async fresh => { let ask = null; if (AR.touch && opt.steerby === 'tilt') try { ask = window.DeviceOrientationEvent?.requestPermission?.(); } catch { } ready(); if (ask) await ask.catch(() => { }); drive(fresh); };
+$('go').onclick = () => press(false); $('restart').onclick = () => press(true); $('back').onclick = () => AR.game.menu(true); $('more').onclick = () => document.querySelector('.set').scrollIntoView({ block: 'center', behavior: 'smooth' });
 
 // ---------- choices ----------
 for (const b of document.querySelectorAll('[data-road]')) b.onclick = () => { opt.road = b.dataset.road; save(); update(); };
 for (const b of document.querySelectorAll('[data-time]')) b.onclick = () => { opt.time = b.dataset.time; save(); update(); };
 for (const k in RIDES) { const b = document.createElement('button'), i = document.createElement('i'); b.type = 'button'; b.dataset.ride = k; i.style.backgroundImage = `url(${SHOTS.small[k]})`; b.append(i, RIDES[k].name); b.onclick = () => { opt.ride = k; save(); showCar(); AR.game?.ride(k); update(); }; $('rides').append(b); }
 COLORS.forEach(([n, k], i) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = `<i style="background:#${k.toString(16).padStart(6, '0')}"></i>${n}`; b.onclick = () => { opt.color = i; save(); showCar(); AR.game?.paint(i); update(); }; $('colors').append(b); });
-for (const key of ['quality', 'unit', 'volume', 'help']) { const el = $(key); el.type === 'checkbox' ? el.checked = opt[key] : el.value = opt[key]; el.oninput = () => { opt[key] = el.type === 'checkbox' ? el.checked : el.type === 'range' ? +el.value : el.value; save(); AR.game?.changed(key); }; }
+for (const key of ['quality', 'unit', 'volume', 'steerby', 'help']) { const el = $(key); el.type === 'checkbox' ? el.checked = opt[key] : el.value = opt[key]; el.oninput = () => { opt[key] = el.type === 'checkbox' ? el.checked : el.type === 'range' ? +el.value : el.value; save(); AR.game?.changed(key); }; }
 
 // ---------- the turning vehicle ----------
 const calm = matchMedia('(prefers-reduced-motion:reduce)'), pic = document.createElement('canvas'), rides = Object.keys(RIDES); let over = null, live = null, t0 = 0;

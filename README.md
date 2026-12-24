@@ -25,6 +25,8 @@ The same link works on phones and tablets, and the game switches to touch contro
 
 The computer and the phone have the same roads, vehicles and colours. On a phone, the map moves to the top left and the speed is shown as a number, so your thumbs have room.
 
+You can steer with a slider under your thumb, or choose **Tilt** in the settings and turn the phone like a steering wheel.
+
 ## The roads
 
 Both roads are closed loops, so you can keep driving for as long as you like.
@@ -85,9 +87,12 @@ Each vehicle comes in eight colours. You can change the vehicle and the colour a
 | Touch | Action |
 |---|---|
 | Left thumb, slide left or right | Steer; a small slide gives a gentle turn |
+| Tilt the phone left or right | Steer, when **Steering** is set to **Tilt** |
 | Hold **Go** | Accelerate |
 | Hold **Brake** | Brake; once the vehicle has stopped, the button becomes **Reverse** |
 | Buttons at the top right | Back on the road, camera, horn, pause |
+
+**To steer by tilting:** open the settings in the start menu and set **Steering** to **Tilt**. The way you hold the phone when you start is straight ahead. To set it again, pause and press **Continue**. An iPhone asks for permission first. If the device cannot sense tilting, the slider comes back by itself.
 
 ![Left: the side camera shows the back and the left side of the cargo truck. Right: the car after hard braking, with two dark tyre marks behind it](docs/screenshots/side-camera-and-braking.webp)
 
@@ -98,7 +103,7 @@ The menu also has settings for graphics quality, km/h or mph, sound volume and s
 ## Features
 
 - **Traffic** that keeps to its lane, slows for bends, sounds the horn and reacts when hit: taxis, vans, pickups, lorries and more.
-- **Touch controls** on phones and tablets, with a menu and a map that fit a small screen.
+- **Touch controls** on phones and tablets, with steering by slider or by tilting, and a menu and a map that fit a small screen.
 - **Five vehicles**, each with its own weight, engine power, grip, cameras, engine sound and horn. The chosen vehicle turns in the menu, so you can see it from every side.
 - **Brake lamps** that light up when you brake or pull the handbrake.
 - **Hard braking** above 80 km/h makes the tyres screech and smoke, and leaves dark marks on the road that fade after about 20 seconds.

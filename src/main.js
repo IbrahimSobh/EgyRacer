@@ -75,13 +75,13 @@ async function start() {
   const map = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', Space: 'hand', KeyH: 'honk' }; let toastT = 0; const toast = t => { $('toast').textContent = t; $('toast').style.opacity = 1; toastT = 1.6; };
   // On a phone the road is only driven with the phone held sideways. "wait" is true until it is turned.
   const upright = matchMedia('(orientation:portrait)'), wait = () => AR.touch && upright.matches;
-  const menu = open => { paused = open; $('menu').hidden = !open; AR.update(); hud.show(!open); document.body.classList.toggle('road', !open); touch?.show(!open); if (audio) audio.mute(open || wait() ? 0 : 1); if (open) { for (const k in keys) keys[k] = 0; if (!AR.touch) $('go').focus(); } };
+  const menu = open => { paused = open; $('menu').hidden = !open; AR.update(); hud.show(!open); document.body.classList.toggle('road', !open); touch?.show(!open, opt.steerby === 'tilt'); if (audio) audio.mute(open || wait() ? 0 : 1); if (open) { for (const k in keys) keys[k] = 0; if (!AR.touch) $('go').focus(); } };
   const go = async again => { if (!playing || again) { c = fresh(); traffic.reset(c); camH = c.h; playing = true; hold = 1500; } menu(false); document.activeElement?.blur(); try { audio ??= makeAudio(AR.sound?.state === 'closed' ? undefined : AR.sound); audio.vehicle(K); audio.volume(opt.volume); audio.mute(wait() ? 0 : 1); await audio.resume(); } catch (e) { console.warn('Sound is not available', e); } };
   const camera = () => { opt.cam = NEXT[opt.cam] ?? 0; save(); toast(CAMS[opt.cam] + ' camera'); }, rescue = () => { const n = fresh(c.s); n.lap = c.lap; n.dist = c.dist; c = n; camH = c.h; traffic.clear(c); toast('Back on the road'); };
   on('keydown', e => { if (map[e.code]) { if (!paused) { keys[map[e.code]] = 1; e.preventDefault(); } return; } if (e.repeat) return; if (e.code === 'Escape' && playing) { if (paused) { opt.road = Q.ROAD; opt.time = TIME; save(); } menu(!paused); } // Escape goes back to the road being driven
     if (paused) return; if (e.code === 'KeyC') camera(); if (e.code === 'KeyR') rescue(); });
   on('keyup', e => { if (map[e.code]) keys[map[e.code]] = 0; }); on('blur', () => { if (playing && !paused && !test) menu(true); });
-  const touch = AR.touch ? makeTouch(keys, { pause: () => menu(true), camera, rescue }, off.signal) : null;
+  const touch = AR.touch ? makeTouch(keys, { pause: () => menu(true), camera, rescue, tiltReady: () => toast('Tilt to steer'), tiltLost: () => { opt.steerby = $('steerby').value = 'slide'; save(); toast('Tilt is not available here. Use the slider.'); } }, off.signal) : null;
   if (touch) {
     const leave = () => { if (playing && !paused) menu(true); }, signal = off.signal; document.addEventListener('visibilitychange', () => { if (document.hidden) leave(); }, { signal });
     upright.addEventListener('change', () => { if (upright.matches) leave(); else if (playing && !paused) audio?.mute(1); }, { signal });
