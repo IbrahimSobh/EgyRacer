@@ -28,6 +28,8 @@ export function makePost(ren, night = false) {
   quad.material = fin; ren.compile(sc, cam);                  // the graphics driver prepares this large program while the road is being built
   const v = new T.Vector3(), suv = new T.Vector2();
   return {
+    // The space the player's vehicle takes up: it stays sharp while the road blurs. Half width, height, front and back.
+    vehicle([w, h, f, b]) { fin.uniforms.box0.value.set(-w, .04, -f); fin.uniforms.box1.value.set(w, h, b); },
     lights: night ? Object.fromEntries(Object.keys(lightUniforms()).map(k => [k, fin.uniforms[k].value])) : null,
     get size() { return [W, H]; }, get refl() { return refl; }, get hdr() { return hdr; },
     resize(w, h, q) { w = Math.max(320, Math.round(w)); h = Math.max(180, Math.round(h)); if (w === W && h === H && S === q.samples) return; W = w; H = h; S = q.samples; for (const t of [hdr, refl, r1, r2, b1, b2, ldr]) { t?.depthTexture?.dispose(); t?.dispose(); }

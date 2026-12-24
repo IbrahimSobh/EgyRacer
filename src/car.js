@@ -1,5 +1,6 @@
 // The player's car: a smooth body made from a distance formula, plus lights, wing, wheels and badge.
 import * as T from 'three';
+import { LAMP } from './garage.js';
 const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)},mix=(a,b,t)=>a+(b-a)*t;
 const smin=(a,b,k)=>{const h=cl(.5+.5*(b-a)/k);return mix(b,a,h)-k*h*(1-h)};
 const P=Math.pow,A=Math.abs;
@@ -72,9 +73,10 @@ export function makeCar(color=0x76828e,front=false,metal=.62){const env={tun:{va
  add(geo,paint);
  const blk=new T.MeshStandardMaterial({color:0x0b0c0d,roughness:.55}),pt=new T.MeshPhysicalMaterial({color,metalness:metal,roughness:.33,clearcoat:1,clearcoatRoughness:.05}),chr=new T.MeshStandardMaterial({color:0xb8bcc0,metalness:1,roughness:.22});
  add(new T.BoxGeometry(1.5,.5,3.9),blk,0,.42,0);
- // light bar
+ // light bar and high brake light: "off" while driving, "on" while braking
+ const bar=new T.MeshBasicMaterial(),high=new T.MeshBasicMaterial();
  add(decal(-.86,.86,.655,.745,.004,64,6,.05),new T.MeshStandardMaterial({color:0x140304,roughness:.15}));
- add(decal(-.85,.85,.713,.737,.012,64,2,.05),new T.MeshBasicMaterial({color:new T.Color(2.1,.07,.05)}));
+ add(decal(-.85,.85,.713,.737,.012,64,2,.05),bar);
  const T1=txt(1024,96,c=>{c.fillStyle='#d9dde0';c.font='600 62px "Segoe UI"';c.textAlign='center';c.letterSpacing='34px';c.fillText('EGYRACER',530,70)});
  add(decal(-.36,.36,.655,.715,.010,24,3),new T.MeshStandardMaterial({map:T1,transparent:true,metalness:.3,roughness:.3})).castShadow=false;
  const pz=rearZ(0,.44)+.012;
@@ -98,6 +100,6 @@ export function makeCar(color=0x76828e,front=false,metal=.62){const env={tun:{va
  // wing: airfoil following a gentle crown
  {const n=40,pr=[[0,0],[.06,.022],[.16,.028],[.28,.016],[.33,.026],[.33,.012],[.2,-.004],[.06,-.012]],ps=[],ix=[];for(let i=0;i<=n;i++){const u=i/n*2-1,x=u*.86,e=1-.35*P(A(u),6),dy=-.05*P(A(u),3)-.012*u*u,dz=-.10*u*u;for(const q of pr)ps.push(x,1.035+dy+q[1]*e,1.66+dz+q[0]*e+.02)}const m=pr.length;for(let i=0;i<n;i++)for(let j=0;j<m;j++){const a=i*m+j,b=i*m+(j+1)%m;ix.push(a,b,a+m,b,b+m,a+m)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(ps,3));g.setIndex(ix);g.computeVertexNormals();const w=pt.clone();w.side=2;add(g,w);G.userData.w=w}
  // high brake light
- add(decal(-.27,.27,.845,.865,.006,20,1),new T.MeshBasicMaterial({color:new T.Color(.55,.02,.018)}));
+ add(decal(-.27,.27,.845,.865,.006,20,1),high);
  if(front)for(const sx of[-1,1]){const h=add(new T.SphereGeometry(1,20,14),new T.MeshBasicMaterial({color:new T.Color(14,12.5,9)}),sx*.70,.62,-2.02);h.scale.set(.12,.08,.1)}
- const wingM=G.userData.w;G.userData={paint,wing:pt,env,wheels,setColor(k,mt){for(const q of[paint,pt,wingM]){q.color.set(k);q.metalness=mt}}};return G}
+ const wingM=G.userData.w;G.userData={paint,env,lamps:[[bar,...LAMP],[high,...LAMP]],setColor(k,mt){for(const q of[paint,pt,wingM]){q.color.set(k);q.metalness=mt}}};return G}

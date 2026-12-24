@@ -1,6 +1,6 @@
 # EgyRacer
 
-A 3D driving game set in Egypt that runs in your web browser. Pick a road, pick day or night, pick a colour, and drive.
+A 3D driving game set in Egypt that runs in your web browser. Pick a road, pick day or night, pick a car or a truck, pick a colour, and drive.
 
 **[Play EgyRacer in your browser](https://ibrahimsobh.github.io/EgyRacer/)**
 
@@ -11,9 +11,9 @@ There is no timer, no score and no opponent. EgyRacer is about the drive: the ci
 ## Play
 
 1. Open **[ibrahimsobh.github.io/EgyRacer](https://ibrahimsobh.github.io/EgyRacer/)** on a computer with a keyboard, in a browser such as Chrome or Edge.
-2. Choose your road, time and car colour, then press **Drive**.
+2. Choose your road, time, vehicle and colour, then press **Drive**.
 
-The whole game is a single file of about 2 MB. There is nothing to install. To play without an internet connection, download [`index.html`](index.html) and open it in your browser. A computer with a graphics card gives the sharpest picture.
+The whole game is a single file of about 4 MB. There is nothing to install. To play without an internet connection, download [`index.html`](index.html) and open it in your browser. A computer with a graphics card gives the sharpest picture.
 
 ![The start menu](docs/screenshots/start-menu.jpg)
 
@@ -25,37 +25,32 @@ Both roads are closed loops, so you can keep driving for as long as you like.
 
 5.6 km, two lanes in each direction. Downtown streets lined with shops, the corniche beside the Nile, a long bridge past Cairo Tower, a garden district and a tunnel.
 
-<table>
-  <tr>
-    <td rowspan="2"><img src="docs/screenshots/cairo-day-to-night.jpg" alt="The same moment on the Cairo bridge, half by day and half at night" width="392"></td>
-    <td><img src="docs/screenshots/cairo-day-downtown.jpg" alt="Downtown Cairo by day" width="178"></td>
-    <td><img src="docs/screenshots/cairo-night-downtown.jpg" alt="Downtown Cairo at night, with lit shops" width="178"></td>
-  </tr>
-  <tr>
-    <td><img src="docs/screenshots/cairo-day-bridge.jpg" alt="The bridge and Cairo Tower by day" width="178"></td>
-    <td><img src="docs/screenshots/cairo-night-bridge.jpg" alt="The bridge and Cairo Tower under the moon" width="178"></td>
-  </tr>
-</table>
+![Cairo Road by day and at night: a large picture of the bridge, half by day and half at night, beside four small ones of downtown and Cairo Tower](docs/screenshots/cairo-road.webp)
 
 ### Giza Road
 
 6 km, one lane in each direction. Sand dunes, the pyramids, palm trees, a small town, and the Smart Village with its glass offices, footbridge and glass pyramid.
 
-<table>
-  <tr>
-    <td rowspan="2"><img src="docs/screenshots/smart-village-day-to-night.jpg" alt="The same moment in the Smart Village, half by day and half at night" width="392"></td>
-    <td><img src="docs/screenshots/giza-day-pyramids.jpg" alt="The pyramids by day" width="178"></td>
-    <td><img src="docs/screenshots/giza-night-pyramids.jpg" alt="The floodlit pyramids at night" width="178"></td>
-  </tr>
-  <tr>
-    <td><img src="docs/screenshots/giza-day-smart-village.jpg" alt="The Smart Village by day" width="178"></td>
-    <td><img src="docs/screenshots/giza-night-smart-village.jpg" alt="The Smart Village at night, with the glowing glass pyramid" width="178"></td>
-  </tr>
-</table>
+![Giza Road by day and at night: a large picture of the Smart Village, half by day and half at night, beside four small ones of the pyramids and the glass pyramid](docs/screenshots/giza-road.webp)
 
-## The car
+## The vehicles
 
-Eight colours, which you can change at any time from the menu:
+Choose a sports car or one of three small trucks.
+
+![The car, pickup, cargo truck and box truck on the Giza Road](docs/screenshots/vehicles.webp)
+
+Here they are from the side, all at the same scale:
+
+![Side views: car 4.6 m, pickup 5.1 m, cargo truck 5.6 m, box truck 5.7 m](docs/screenshots/vehicle-sizes.webp)
+
+| Vehicle | Shape | Length | Height | Top speed | How it drives |
+|---|---|---|---|---|---|
+| **Car** | Low sports car with a rear wing | 4.6 m | 1.3 m | about 260 km/h | The fastest, with the sharpest steering |
+| **Pickup** | Two-door cab with an open, empty cargo bed and a roll bar | 5.1 m | 1.8 m | about 210 km/h | Close to the car, a little slower |
+| **Cargo truck** | Flat-fronted cab, painted side panels in the style of Egyptian trucks, and a load of sacks | 5.6 m | 2.1 m | about 155 km/h | Heavy, with wide turns; pushes smaller vehicles aside |
+| **Box truck** | Flat-fronted cab with a closed delivery box and rear doors | 5.7 m | 2.6 m | about 150 km/h | The slowest and tallest; leans in bends |
+
+Each vehicle comes in eight colours. You can change the vehicle and the colour at any time from the menu. The lettering on the trucks turns dark or light to stay readable on the paint.
 
 ![The car in all eight colours](docs/screenshots/car-colours.jpg)
 
@@ -68,7 +63,7 @@ Eight colours, which you can change at any time from the menu:
 | <kbd>←</kbd> <kbd>→</kbd> | Steer |
 | <kbd>Space</kbd> | Handbrake |
 | <kbd>C</kbd> | Change camera: far, close, hood or bumper |
-| <kbd>R</kbd> | Put the car back on the road |
+| <kbd>R</kbd> | Put the vehicle back on the road |
 | <kbd>Esc</kbd> | Pause and open the menu |
 
 The menu also has settings for graphics quality, km/h or mph, sound volume and steering help.
@@ -76,6 +71,8 @@ The menu also has settings for graphics quality, km/h or mph, sound volume and s
 ## Features
 
 - **Traffic** that keeps to its lane, slows for bends, sounds the horn and reacts when hit: taxis, vans, pickups, lorries and more.
+- **Four vehicles**, each with its own weight, engine power, grip and cameras. The trucks have a deeper engine sound.
+- **Brake lamps** that light up when you brake or pull the handbrake.
 - **A turning road map** with landmarks, and a dial with speed, gear and engine speed.
 - **Sound** for the engine, gear changes, tyres, wind, bumps and passing vehicles, with an echo in the tunnel.
 - **Automatic graphics quality** that adjusts the picture to keep the game smooth on your computer.
@@ -105,7 +102,7 @@ npm run build          # creates a new ../index.html
 node drive.test.mjs    # optional: checks driving and traffic on the Cairo Road
 ```
 
-To run the same checks on the Giza Road, set the environment variable `ROAD` to `giza` first.
+To run the same checks on the Giza Road, set the environment variable `ROAD` to `giza` first. To check a truck, set `RIDE` to `pickup`, `cargo` or `box`.
 
 **Using an AI coding agent?** Describe the change you want, and ask the agent to edit the files in `src` and follow the steps above. Node.js still has to be installed on your computer.
 

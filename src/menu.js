@@ -1,25 +1,28 @@
-// The start menu. It shows ready-made pictures, so road, time of day and car colour change at once.
+// The start menu. It shows ready-made pictures, so road, time of day, vehicle and colour change at once.
 // The 3D game itself is only started after "Drive".
+import { RIDES } from './garage.js';
 const $ = i => document.getElementById(i), test = location.hash.startsWith('#test'), SHOTS = window.SHOTS;
 const COLORS = [['Lake grey', 0x76828e, .62], ['Red', 0xb01016, .45], ['Nile blue', 0x1c5fa8, .6], ['Desert yellow', 0xe6a90c, .3], ['White', 0xe4e4df, .15], ['Black', 0x15171a, .5], ['Orange', 0xd9660a, .35], ['Green', 0x0f5a3a, .5]];
 const ROADS = { cairo: { name: 'Cairo Road', day: 'Downtown, the Nile and Cairo Tower in the late afternoon', night: 'City lights on the Nile under the moon' }, giza: { name: 'Giza Road', day: 'Pyramids and the Smart Village on a sunny morning', night: 'Floodlit pyramids and the glowing glass pyramid' } };
 let store = {}; try { store = JSON.parse(localStorage.getItem('egyracer') || localStorage.getItem('autoracer') || '{}') || {}; } catch { }
-const opt = { color: 0, quality: 'auto', unit: 'KM/H', volume: .8, help: true, cam: 0, road: 'cairo', time: 'day', ...store }, save = () => { try { localStorage.setItem('egyracer', JSON.stringify(opt)); } catch { } };
+const opt = { color: 0, ride: 'car', quality: 'auto', unit: 'KM/H', volume: .8, help: true, cam: 0, road: 'cairo', time: 'day', ...store }, save = () => { try { localStorage.setItem('egyracer', JSON.stringify(opt)); } catch { } };
 if (test) { opt.road = /cairo|giza/.exec(location.hash)?.[0] || opt.road; opt.time = /night|day/.exec(location.hash)?.[0] || opt.time; }
 if (opt.road === 'egypt') opt.road = 'giza'; if (!ROADS[opt.road]) opt.road = 'cairo'; // "egypt" and "lake" were the earlier names
-if (opt.time !== 'night') opt.time = 'day'; if (!COLORS[opt.color]) opt.color = 0;
+if (opt.time !== 'night') opt.time = 'day'; if (!COLORS[opt.color]) opt.color = 0; if (!RIDES[opt.ride]) opt.ride = 'car';
 
 // Shared with the game (main.js): the choices, and "game" once a road is built.
 const AR = globalThis.AR = { opt, save, test, COLORS, game: null, update };
 const built = () => !!AR.game && AR.game.road === opt.road && AR.game.time === opt.time;   // is the chosen road the one already built?
 
 // ---------- pictures ----------
-const cars = []; for (const k in SHOTS) { const f = document.createElement('figure'), bg = new Image(), car = new Image(), [x, y, w, h] = SHOTS[k].box; f.dataset.shot = k; bg.src = SHOTS[k].bg; car.style.cssText = `left:${x}%;top:${y}%;width:${w}%;height:${h}%`; f.append(bg, car); $('shot').firstElementChild.append(f); cars.push([k, car]); bg.decode().catch(() => { }); }
-const showCar = () => { for (const [k, im] of cars) im.src = SHOTS[k].cars[opt.color]; };
+const place = (e, [x, y, w, h]) => { e.style.left = x + '%'; e.style.top = y + '%'; e.style.width = w + '%'; e.style.height = h + '%'; }, sheet = i => `${i % 4 / 3 * 100}% ${(i >> 2) * 100}%`;
+const cars = []; for (const r in ROADS) for (const t of ['day', 'night']) { const k = `${r}-${t}`, f = document.createElement('figure'), bg = new Image(), car = new Image(), paint = document.createElement('b'); f.dataset.shot = k; bg.src = SHOTS[k].bg; f.append(bg, car, paint); $('shot').firstElementChild.append(f); cars.push([SHOTS[k], car, paint]); bg.decode().catch(() => { }); }
+let shown; const showCar = () => { for (const [s, car, paint] of cars) { if (shown !== opt.ride) { car.src = s.base[opt.ride]; place(car, s.box[opt.ride][0]); paint.style.backgroundImage = `url(${s.paint[opt.ride]})`; place(paint, s.box[opt.ride][1]); } paint.style.backgroundPosition = sheet(opt.color); } shown = opt.ride; for (const e of $('rides').children) e.firstElementChild.style.backgroundPosition = sheet(opt.color); };
 
 function update() {
   const b = built(), going = b && AR.game.playing; document.body.classList.toggle('night', opt.time === 'night'); $('sub').textContent = ROADS[opt.road][opt.time];
   for (const e of document.querySelectorAll('[data-road]')) e.setAttribute('aria-pressed', e.dataset.road === opt.road); for (const e of document.querySelectorAll('[data-time]')) e.setAttribute('aria-pressed', e.dataset.time === opt.time);
+  for (const e of $('rides').children) e.setAttribute('aria-pressed', e.dataset.ride === opt.ride);
   [...$('colors').children].forEach((e, i) => e.setAttribute('aria-pressed', i === opt.color)); for (const f of document.querySelectorAll('[data-shot]')) f.classList.toggle('on', f.dataset.shot === `${opt.road}-${opt.time}`);
   $('go').textContent = going ? 'Continue' : 'Drive'; $('restart').hidden = !going; $('shot').hidden = going || (test && b);
 }
@@ -40,6 +43,7 @@ $('go').onclick = () => drive(false); $('restart').onclick = () => drive(true);
 // ---------- choices ----------
 for (const b of document.querySelectorAll('[data-road]')) b.onclick = () => { opt.road = b.dataset.road; save(); update(); };
 for (const b of document.querySelectorAll('[data-time]')) b.onclick = () => { opt.time = b.dataset.time; save(); update(); };
+for (const k in RIDES) { const b = document.createElement('button'), i = document.createElement('i'); b.type = 'button'; b.dataset.ride = k; i.style.backgroundImage = `url(${SHOTS.small[k]})`; b.append(i, RIDES[k].name); b.onclick = () => { opt.ride = k; save(); showCar(); AR.game?.ride(k); update(); }; $('rides').append(b); }
 COLORS.forEach(([n, k], i) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = `<i style="background:#${k.toString(16).padStart(6, '0')}"></i>${n}`; b.onclick = () => { opt.color = i; save(); showCar(); AR.game?.paint(i); update(); }; $('colors').append(b); });
 for (const key of ['quality', 'unit', 'volume', 'help']) { const el = $(key); el.type === 'checkbox' ? el.checked = opt[key] : el.value = opt[key]; el.oninput = () => { opt[key] = el.type === 'checkbox' ? el.checked : el.type === 'range' ? +el.value : el.value; save(); AR.game?.changed(key); }; }
 showCar(); update(); if (test) addEventListener('DOMContentLoaded', () => drive(false)); else { $('menu').hidden = false; $('go').focus(); }
