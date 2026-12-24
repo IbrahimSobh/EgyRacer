@@ -1,8 +1,9 @@
-// Shapes of the other vehicles, built by code. Each one is two meshes: body and lamps.
+// Shapes of the other vehicles, built by code. Each one is a body, lamps and number plates.
 import * as T from 'three';
 import { mix, cl } from './util.js';
 import { merge } from './trees.js';
 import { KINDS } from './traffic.js';
+import { plateMap } from './plate.js';
 import * as Q from './route.js';
 const lin = h => { const c = new T.Color(h); return [c.r, c.g, c.b]; }, GLASS = [.012, .016, .02], RUB = [.012, .012, .013], TRIM = [.03, .031, .033], CHR = [.45, .46, .47];
 const tint = (g, c) => { const n = g.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set(c, i * 3); g.setAttribute('color', new T.BufferAttribute(a, 3)); return g; };
@@ -22,8 +23,8 @@ function cabin(L, [z0, z1, z2, z3], y0, y1, wb, wt, col, pillars) {
   for (const x of [-1, 1]) { const lo = z => new T.Vector3(x * (wb - .004), y0 - .03, z), hi = z => new T.Vector3(x * (wt + .002), y1 - .075, z); bar(lo(z0 + .05), hi(z1), .06, .09); bar(lo(z3 - .05), hi(z2), .06, .1); for (const p of pillars) bar(lo(p), hi(p), .045, .09); }
 }
 function build(kind, col) {
-  const [hl, hw] = KINDS[kind], B = [], F = [], S = [], c = lin(col), W = [], lamp = (x, y, z, w, h) => F.push(bx(w, h, .05, x, y, z, [2.6, 2.5, 2.2])), stop = (x, y, z, w, h) => S.push(bx(w, h, .05, x, y, z, [.62, .02, .012]));
-  const plate = y => { B.push(bx(.5, .12, .03, 0, y, hl + .015, [.75, .75, .7]), bx(.5, .12, .03, 0, y - .05, -hl - .015, [.75, .75, .7])); }, mir = (y, z) => { for (const x of [-1, 1]) B.push(bx(.2, .13, .1, x * (hw + .1), y, z, TRIM)); };
+  const [hl, hw] = KINDS[kind], B = [], F = [], S = [], N = [], c = lin(col), W = [], lamp = (x, y, z, w, h) => F.push(bx(w, h, .05, x, y, z, [2.6, 2.5, 2.2])), stop = (x, y, z, w, h) => S.push(bx(w, h, .05, x, y, z, [.62, .02, .012]));
+  const plate = y => { B.push(bx(.5, .12, .03, 0, y, hl + .015, [.75, .75, .7]), bx(.5, .12, .03, 0, y - .05, -hl - .015, [.75, .75, .7])); for (const [h, z, r] of [[y, hl + .032, 0], [y - .05, -hl - .032, Math.PI]]) { const g = new T.PlaneGeometry(.5, .12); g.rotateY(r); g.translate(0, h, z); N.push(g); } }, mir = (y, z) => { for (const x of [-1, 1]) B.push(bx(.2, .13, .1, x * (hw + .1), y, z, TRIM)); };
   if (kind === 'sedan' || kind === 'taxi') {
     B.push(loft([[-hl, .34, .62, hw * .74, hw * .7, .08], [-hl + .1, .27, .72, hw * .88, hw * .82, .1], [-hl + .5, .24, .81, hw * .98, hw * .9, .11], [-.95, .22, .93, hw, hw * .94, .1], [.9, .22, .97, hw, hw * .94, .1], [hl - .55, .24, .98, hw * .99, hw * .91, .11], [hl - .1, .28, .93, hw * .9, hw * .84, .1], [hl, .36, .84, hw * .8, hw * .76, .08]], c)); cabin(B, [-1.02, -.32, .98, 1.72], .95, 1.45, hw * .92, hw * .7, c, [.32]);
     B.push(bx(hw * 1.5, .16, .06, 0, .42, -hl - .005, TRIM), bx(hw * 1.5, .15, .06, 0, .4, hl + .005, TRIM)); for (const x of [-1, 1]) { lamp(x * hw * .66, .64, -hl + .05, .36, .13); stop(x * hw * .66, .78, hl - .01, .34, .14); W.push([x, -1.38, .32], [x, 1.36, .32]); } plate(.62); mir(1, -.78);
@@ -47,13 +48,13 @@ function build(kind, col) {
     B.push(bx(hw * 1.9, .24, .12, 0, .6, -hl + .02, TRIM), bx(hw * 1.9, .14, .1, 0, .62, hl, TRIM)); for (const x of [-1, 1]) { lamp(x * hw * .74, .95, -hl + .0, .3, .2); stop(x * hw * .82, .86, hl + .01, .3, .14); W.push([x, -hl + 1.1, .48], [x, hl - 1.5, .48]); B.push(bx(.18, .42, .1, x * (hw + .12), 1.95, -hl + .3, TRIM)); } plate(.82);
   }
   for (const [x, z, r] of W) B.push(...wheel(x * (hw - .11), z, r, kind === 'lorry' ? .34 : .22));
-  return [merge(B), merge(F), merge(S)];
+  return [merge(B), merge(F), merge(S), N];
 }
 const PAINT = Q.GIZA ? { van: [0xe8e6de, 0xe8e6de], taxi: [0xeeeae0, 0xeeeae0], pickup: [0xb9b7ae], sedan: [0x8f1d1a], lorry: [0xc8452e], suv: [0x1d1f22] } : { van: [0xe8e6de, 0xe4e4df, 0xdfe3e6], taxi: [0xf2f1ec, 0xf2f1ec], suv: [0x17191c, 0x5d6468], sedan: [0xb8bcc0, 0x274a78, 0x7a1518, 0x2b2d30], lorry: [0xc8452e, 0x2d6b4a], pickup: [0x8a8f94] };
 export function makeVehicles(sc, list, blobTex) {
-  const day = new T.MeshStandardMaterial({ vertexColors: true, roughness: .36, metalness: .12, side: 2 }), cave = day.clone(); cave.envMapIntensity = .18; const front = new T.MeshBasicMaterial({ vertexColors: true }), tail = new T.MeshBasicMaterial({ vertexColors: true }), red = new T.MeshBasicMaterial({ vertexColors: true, color: new T.Color(4.5, 3, 3) }), used = {}, blobM = new T.MeshBasicMaterial({ map: blobTex, transparent: true, opacity: .8, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
-  const items = list.map(q => { const n = used[q.kind] = (used[q.kind] ?? -1) + 1, P = PAINT[q.kind], [b, f, s] = build(q.kind, P[n % P.length]), g = new T.Group(), body = new T.Mesh(b, day), lampM = new T.Mesh(f, front), stopM = new T.Mesh(s, tail), blob = new T.Mesh(new T.PlaneGeometry(q.hw * 3.1, q.hl * 2.5), blobM); body.receiveShadow = true; blob.rotation.x = -Math.PI / 2; blob.position.y = .025; g.add(body, lampM, stopM, blob); for (const o of [body, lampM, stopM]) o.layers.enable(1); sc.add(g); return { q, g, body, stopM }; });
-  if (Q.NIGHT) { front.color.setScalar(3.5); tail.color.set(3.2, 2, 2); red.color.set(9, 4, 4); day.envMapIntensity = .8; } return { items, day, update() { for (const { q, g, body, stopM } of items) { const p = Q.at(q.s, q.u); g.visible = q.d > -160 && q.d < 1000; g.position.set(p[0], p[1], p[2]); g.rotation.set(Math.atan(Q.grade(q.s) * q.dir), -(Q.heading(q.s) + q.yaw + (q.dir < 0 ? Math.PI : 0)), 0, 'YXZ'); body.material = Q.tunnelW(q.s) > .5 ? cave : day; stopM.material = q.brake ? red : tail; } } };
+  const day = new T.MeshStandardMaterial({ vertexColors: true, roughness: .36, metalness: .12, side: 2 }), cave = day.clone(); cave.envMapIntensity = .18; const front = new T.MeshBasicMaterial({ vertexColors: true }), tail = new T.MeshBasicMaterial({ vertexColors: true }), red = new T.MeshBasicMaterial({ vertexColors: true, color: new T.Color(4.5, 3, 3) }), used = {}, plateM = new T.MeshStandardMaterial({ map: plateMap(), roughness: .45 }), blobM = new T.MeshBasicMaterial({ map: blobTex, transparent: true, opacity: .8, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+  const items = list.map(q => { const n = used[q.kind] = (used[q.kind] ?? -1) + 1, P = PAINT[q.kind], [b, f, s, plates] = build(q.kind, P[n % P.length]), g = new T.Group(), body = new T.Mesh(b, day), lampM = new T.Mesh(f, front), stopM = new T.Mesh(s, tail), blob = new T.Mesh(new T.PlaneGeometry(q.hw * 3.1, q.hl * 2.5), blobM); body.receiveShadow = true; blob.rotation.x = -Math.PI / 2; blob.position.y = .025; g.add(body, lampM, stopM, blob); for (const p of plates) g.add(new T.Mesh(p, plateM)); for (const o of [body, lampM, stopM]) o.layers.enable(1); sc.add(g); return { q, g, body, stopM }; });
+  if (Q.NIGHT) { front.color.setScalar(3.5); tail.color.set(3.2, 2, 2); red.color.set(9, 4, 4); day.envMapIntensity = plateM.envMapIntensity = .8; } return { items, day, update() { for (const { q, g, body, stopM } of items) { const p = Q.at(q.s, q.u); g.visible = q.d > -160 && q.d < 1000; g.position.set(p[0], p[1], p[2]); g.rotation.set(Math.atan(Q.grade(q.s) * q.dir), -(Q.heading(q.s) + q.yaw + (q.dir < 0 ? Math.PI : 0)), 0, 'YXZ'); body.material = Q.tunnelW(q.s) > .5 ? cave : day; stopM.material = q.brake ? red : tail; } } };
 }
 // Long shadows on the ground: the outline of each car, pushed away from the sun.
 export function makeSunShadows(sc, sun, max) {

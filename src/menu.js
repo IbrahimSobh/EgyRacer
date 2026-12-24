@@ -1,14 +1,14 @@
 // The start menu. It shows ready-made pictures, so road, time of day, vehicle and colour change at once.
-// The 3D game itself is only started after "Drive".
+// The 3D game itself is only started after "Drive". The chosen vehicle turns in its button, once the 3D code is ready.
 import { RIDES } from './garage.js';
 const $ = i => document.getElementById(i), test = location.hash.startsWith('#test'), SHOTS = window.SHOTS;
 const COLORS = [['Lake grey', 0x76828e, .62], ['Red', 0xb01016, .45], ['Nile blue', 0x1c5fa8, .6], ['Desert yellow', 0xe6a90c, .3], ['White', 0xe4e4df, .15], ['Black', 0x15171a, .5], ['Orange', 0xd9660a, .35], ['Green', 0x0f5a3a, .5]];
 const ROADS = { cairo: { name: 'Cairo Road', day: 'Downtown, the Nile and Cairo Tower in the late afternoon', night: 'City lights on the Nile under the moon' }, giza: { name: 'Giza Road', day: 'Pyramids and the Smart Village on a sunny morning', night: 'Floodlit pyramids and the glowing glass pyramid' } };
 let store = {}; try { store = JSON.parse(localStorage.getItem('egyracer') || localStorage.getItem('autoracer') || '{}') || {}; } catch { }
-const opt = { color: 0, ride: 'car', quality: 'auto', unit: 'KM/H', volume: .8, help: true, cam: 0, road: 'cairo', time: 'day', ...store }, save = () => { try { localStorage.setItem('egyracer', JSON.stringify(opt)); } catch { } };
+const opt = { color: 1, ride: 'car', quality: 'auto', unit: 'KM/H', volume: .8, help: true, cam: 0, road: 'cairo', time: 'day', ...store }, save = () => { try { localStorage.setItem('egyracer', JSON.stringify(opt)); } catch { } };
 if (test) { opt.road = /cairo|giza/.exec(location.hash)?.[0] || opt.road; opt.time = /night|day/.exec(location.hash)?.[0] || opt.time; }
 if (opt.road === 'egypt') opt.road = 'giza'; if (!ROADS[opt.road]) opt.road = 'cairo'; // "egypt" and "lake" were the earlier names
-if (opt.time !== 'night') opt.time = 'day'; if (!COLORS[opt.color]) opt.color = 0; if (!RIDES[opt.ride]) opt.ride = 'car';
+if (opt.time !== 'night') opt.time = 'day'; if (!COLORS[opt.color]) opt.color = 1; if (!RIDES[opt.ride]) opt.ride = 'car';
 
 // Shared with the game (main.js): the choices, and "game" once a road is built.
 const AR = globalThis.AR = { opt, save, test, COLORS, game: null, update };
@@ -46,4 +46,22 @@ for (const b of document.querySelectorAll('[data-time]')) b.onclick = () => { op
 for (const k in RIDES) { const b = document.createElement('button'), i = document.createElement('i'); b.type = 'button'; b.dataset.ride = k; i.style.backgroundImage = `url(${SHOTS.small[k]})`; b.append(i, RIDES[k].name); b.onclick = () => { opt.ride = k; save(); showCar(); AR.game?.ride(k); update(); }; $('rides').append(b); }
 COLORS.forEach(([n, k], i) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = `<i style="background:#${k.toString(16).padStart(6, '0')}"></i>${n}`; b.onclick = () => { opt.color = i; save(); showCar(); AR.game?.paint(i); update(); }; $('colors').append(b); });
 for (const key of ['quality', 'unit', 'volume', 'help']) { const el = $(key); el.type === 'checkbox' ? el.checked = opt[key] : el.value = opt[key]; el.oninput = () => { opt[key] = el.type === 'checkbox' ? el.checked : el.type === 'range' ? +el.value : el.value; save(); AR.game?.changed(key); }; }
+
+// ---------- the turning vehicle ----------
+const calm = matchMedia('(prefers-reduced-motion:reduce)'), pic = document.createElement('canvas'), rides = Object.keys(RIDES); let over = null, live = null, t0 = 0;
+for (const b of $('rides').children) { b.onpointerenter = e => { if (e.pointerType === 'mouse') over = b.dataset.ride; }; b.onfocus = () => { if (b.matches(':focus-visible')) over = b.dataset.ride; }; b.onpointerleave = b.onblur = () => { over = null; }; }
+// A second thread draws the pictures (turntable.js), one at a time. If it cannot start, the still pictures stay.
+let spin = null, waiting = false; const still = () => { live?.classList.remove('live'); live = null; pic.remove(); }, button = k => $('rides').children[rides.indexOf(k)].firstElementChild;
+const turn = now => {
+  if (!spin) return; requestAnimationFrame(turn); if ($('menu').hidden || waiting) return; if (calm.matches) { if (live) still(); return; }
+  const kind = over || opt.ride, i = button(kind), z = Math.min(2, devicePixelRatio || 1), [, hex, metal] = COLORS[opt.color]; if (live !== i) t0 = now; waiting = true;
+  spin.postMessage({ kind, w: Math.round(i.clientWidth * z), h: Math.round(i.clientHeight * z), hex, metal, turn: -Math.max(0, now - t0) / 8000 * Math.PI * 2 }); // one full turn in 8 seconds
+};
+const warm = () => {
+  try { spin = new Worker(URL.createObjectURL(new Blob([`self.AR=${JSON.stringify({ turn: true, opt, COLORS })};`, $('src').textContent]))); } catch { return; }
+  spin.onmessage = ({ data: { kind, pic: p } }) => { waiting = false; if (pic.width !== p.width || pic.height !== p.height) { pic.width = p.width; pic.height = p.height; } pic.getContext('bitmaprenderer').transferFromImageBitmap(p); const i = button(kind); if (live !== i) { live?.classList.remove('live'); i.append(pic); i.classList.add('live'); live = i; } };
+  spin.onerror = e => { console.warn('The vehicles in the menu stay still:', e.message); spin = null; still(); }; requestAnimationFrame(turn);
+};
+if (!test) addEventListener('DOMContentLoaded', () => setTimeout(warm, 200));
+
 showCar(); update(); if (test) addEventListener('DOMContentLoaded', () => drive(false)); else { $('menu').hidden = false; $('go').focus(); }

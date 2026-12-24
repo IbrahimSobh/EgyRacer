@@ -1,9 +1,10 @@
 // The player's trucks: pickup, cargo truck and box truck, built by code. Forward is -z, metres.
 import * as T from 'three';
+import { plateMap } from './plate.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { toCreasedNormals, mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { ink, LAMP } from './garage.js';
-const SIZE = { pickup: [2.4, .86], cargo: [2.75, .98], box: [2.75, .98] };   // half length, half width of the body
+const SIZE = { pickup: [2.4, .86], microbus: [2.4, .9], cargo: [2.75, .98], box: [2.75, .98] };   // half length, half width of the body
 const txt = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d')); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; };
 // Polygon [z, y, corner radius] pushed out sideways to half width w, narrower above "belt".
 function ext(pts, w, bev = .03, belt = 9, lean = 0) {
@@ -26,8 +27,8 @@ export function makeTruck(kind, color, metal) {
   const glow = (r, g, b) => new T.MeshBasicMaterial({ color: new T.Color(r, g, b) });
   const lampR = new T.MeshBasicMaterial(), lampO = M(0xc9680c, .3), lampW = glow(1.5, 1.45, 1.3), spot = M(0xe6e6dc, .2), clear = M(0xd9dcdc, .3);
   const wheel = (x, z, r = .36, w = .24, dual = false) => { into = axles; const s = Math.sign(x), t = add(new T.CylinderGeometry(r, r, dual ? w * 1.9 : w, 40), rub, x - (dual ? s * w * .45 : 0), r, z); t.rotation.z = Math.PI / 2;
-    const f = x + s * (w / 2 + .003); const e = add(new T.TorusGeometry(r * .66, .022, 8, 36), steel, f - s * .01, r, z); e.rotation.y = Math.PI / 2; const d = add(new T.CylinderGeometry(r * .64, r * .56, .03, 32), white, f, r, z); d.rotation.z = s * Math.PI / 2; const h = add(new T.CylinderGeometry(r * .24, r * .27, .07, 20), kind === 'pickup' ? chr : paint, f + s * .01, r, z); h.rotation.z = Math.PI / 2; for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; const n = add(new T.CylinderGeometry(.018, .018, .03, 6), steel, f + s * .018, r + Math.cos(a) * r * .42, z + Math.sin(a) * r * .42); n.rotation.z = Math.PI / 2; } into = body; };
-  const plateT = txt(520, 112, c => { c.fillStyle = '#e9ebe6'; c.fillRect(0, 0, 520, 112); c.fillStyle = '#1b3f94'; c.fillRect(0, 0, 44, 112); c.fillRect(476, 0, 44, 112); c.fillStyle = '#15171a'; c.font = '700 92px "Bahnschrift","Arial Narrow"'; c.textAlign = 'center'; c.fillText('EG 026 GT', 260, 90); }), pm = M(0xffffff, .45, 0, { map: plateT });
+    const f = x + s * (w / 2 + .003); const e = add(new T.TorusGeometry(r * .66, .022, 8, 36), steel, f - s * .01, r, z); e.rotation.y = Math.PI / 2; const d = add(new T.CylinderGeometry(r * .64, r * .56, .03, 32), white, f, r, z); d.rotation.z = s * Math.PI / 2; const h = add(new T.CylinderGeometry(r * .24, r * .27, .07, 20), kind === 'pickup' || kind === 'microbus' ? chr : paint, f + s * .01, r, z); h.rotation.z = Math.PI / 2; for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; const n = add(new T.CylinderGeometry(.018, .018, .03, 6), steel, f + s * .018, r + Math.cos(a) * r * .42, z + Math.sin(a) * r * .42); n.rotation.z = Math.PI / 2; } into = body; };
+  const pm = M(0xffffff, .45, 0, { map: plateMap() });
   const plate = (y, z, back = true) => add(new T.BoxGeometry(.5, .12, .02), back ? [blk, blk, blk, blk, pm, blk] : [blk, blk, blk, blk, blk, pm], 0, y, z);
   const name = (w, h, col, x, y, z, mat = {}) => { const t = sign(1024, 160, (c, paint, write) => { c.font = '700 118px "Bahnschrift","Segoe UI"'; c.textAlign = 'center'; c.letterSpacing = '26px'; write('EGYRACER', 525, 122, col); }); return add(new T.PlaneGeometry(w, h), M(0xffffff, .5, 0, { map: t, transparent: true, polygonOffset: true, polygonOffsetFactor: -2, ...mat }), x, y, z); };
   const rear = (y, z, w) => { for (const s of [-1, 1]) { bx(.46, .19, .05, blk, s * w, y, z, .02); bx(.22, .14, .03, lampR, s * (w + .1), y, z + .02, .015); bx(.09, .14, .03, lampO, s * (w - .07), y, z + .02, .012); bx(.07, .14, .03, clear, s * (w - .165), y, z + .02, .012); } };
@@ -52,6 +53,27 @@ export function makeTruck(kind, color, metal) {
     // front
     bx(hw * 1.5, .2, .05, blk, 0, .75, -hl + .01, .02); for (let i = 0; i < 3; i++) bx(hw * 1.0, .022, .02, chr, 0, .69 + i * .06, -hl - .02); for (const s of [-1, 1]) { const h = add(new T.CylinderGeometry(.095, .095, .05, 28), lampW, s * hw * .68, .75, -hl - .005); h.rotation.x = Math.PI / 2; const r = add(new T.TorusGeometry(.1, .014, 8, 28), chr, s * hw * .68, .75, -hl - .03); bx(.13, .06, .04, lampO, s * hw * .72, .6, -hl + .01, .01); } bx(hw * 1.96, .14, .14, chr, 0, .47, -hl - .01, .04); plate(.47, -hl - .09, false);
     mirrors(1.12, -.78, .17); bx(hw * 1.5, .3, 3.6, blk, 0, .55, 0); for (const s of [-1, 1]) { wheel(s * (hw - .115), zf, .35, .22); wheel(s * (hw - .115), zr, .35, .22); }
+  } else if (kind === 'microbus') {
+    // ---------- Egyptian microbus: one rounded body, rows of windows, luggage on the roof ----------
+    const zf = -1.55, zr = 1.42, R = .43, y0 = .38, lean = .13, belt = 1.12;
+    add(ext([[-hl + .02, y0, .05], [-hl, .86, .14], [-hl + .17, 1.13, .12], [-1.62, 1.97, .26], [-1.2, 2.08, .3], [hl - .14, 2.1, .2], [hl, 1.2, .12], [hl - .01, y0, .06], ...arch(zr, R, y0), ...arch(zf, R, y0)], hw, .07, belt, lean), paint);
+    const pane = (...q) => add(ext(q, hw + .004, .004, belt, lean), glass); pane([-1.95, 1.2, .04], [-1.52, 1.82, .1], [-1.03, 1.86, .03], [-1.03, 1.2, .03]); for (const [a, b] of [[-.93, -.08], [.02, .9], [1.0, 2.1]]) pane([a, 1.2, .06], [a, 1.86, .06], [b, 1.86, b > 2 ? .16 : .06], [b, 1.2, .06]);
+    { const g = add(new RoundedBoxGeometry(1.5, .93, .03, 3, .014), glass, 0, 1.555, -1.945); g.rotation.x = .609; for (const s of [-1, 1]) { const w = add(new T.BoxGeometry(.55, .014, .014), blk, s * .3, 1.2, -2.2); w.rotation.z = .1; } const b = add(new RoundedBoxGeometry(1.36, .56, .03, 3, .014), glass, 0, 1.6, hl - .058); b.rotation.x = -.105; }
+    // stripe along both sides, in a colour that stands out from the paint
+    const band = M(0xffffff, .45); letters.push(k => band.color.set(ink(k)[0] === 0x101214 ? 0x1b4f97 : 0xf0ead8)); letters.at(-1)(color); for (const s of [-1, 1]) { bx(.012, .15, 4.3, band, s * (hw + .001), .965, .03, .005); bx(.012, .035, 4.3, band, s * (hw + .001), 1.085, .03, .005); }
+    for (const z of [-1.98, -.98]) add(ext([[z, .5], [z, 1.18], [z + .008, 1.18], [z + .008, .5]], hw + .009, .001), blk); bx(.014, .9, .01, blk, hw + .003, .95, .0); bx(.02, .03, 1.75, blk, hw + .004, 1.145, 1.05); for (const [s, z] of [[-1, -1.14], [1, -1.14], [1, -.12]]) bx(.03, .04, .15, chr, s * (hw + .01), .86, z, .01);
+    // back: lettering, lamps, bumper
+    name(1.16, .18, null, 0, 1.03, hl + .012); for (const s of [-1, 1]) { bx(.17, .56, .05, blk, s * (hw - .125), .93, hl - .005, .02); bx(.135, .27, .03, lampR, s * (hw - .125), 1.055, hl + .018, .015); bx(.135, .11, .03, lampO, s * (hw - .125), .845, hl + .018, .012); bx(.135, .09, .03, clear, s * (hw - .125), .725, hl + .018, .012); } bx(.44, .05, .05, lampR, 0, 1.965, hl - .085, .015); bx(.3, .035, .03, chr, 0, .87, hl + .012, .01);
+    bx(hw * 1.98, .17, .15, chr, 0, .5, hl + .04, .045); plate(.7, hl + .012);
+    // front: grille, lamps, bumper
+    bx(1.0, .17, .04, blk, 0, .84, -hl - .005, .02); for (let i = 0; i < 3; i++) bx(.96, .018, .02, chr, 0, .79 + i * .05, -hl - .028); for (const s of [-1, 1]) { bx(.3, .2, .05, chr, s * .69, .84, -hl + .0, .03); bx(.25, .15, .05, lampW, s * .69, .84, -hl - .018, .03); bx(.11, .07, .05, lampO, s * .75, .68, -hl + .0, .02); } bx(hw * 1.98, .17, .15, chr, 0, .5, -hl - .02, .045); plate(.5, -hl - .105, false); mirrors(1.32, -1.78, .24);
+    bx(hw * 1.6, .32, 4.3, blk, 0, .55, 0); for (const z of [zf, zr]) bx(hw * 1.5, .5, .9, blk, 0, .6, z); for (const s of [-1, 1]) for (const z of [zf, zr]) wheel(s * (hw - .115), z, .345, .22);
+    // roof rack, route boards and luggage
+    const rod = (x0, y, z0, x1, z1) => { const g = add(new T.CylinderGeometry(.018, .018, Math.hypot(x1 - x0, z1 - z0), 8), chr, (x0 + x1) / 2, y, (z0 + z1) / 2); g.rotation.set(x0 === x1 ? Math.PI / 2 : 0, 0, x0 === x1 ? 0 : Math.PI / 2); };
+    for (const s of [-1, 1]) { rod(s * .68, 2.16, -.95, s * .68, 2.0); rod(s * .68, 2.27, -.95, s * .68, 2.0); for (const z of [-.95, .0, 1.0, 2.0]) bx(.028, .2, .028, chr, s * .68, 2.17, z); } for (let i = 0; i < 7; i++) rod(-.68, 2.16, -.95 + i * .4917, .68, -.95 + i * .4917); for (const z of [-.95, 2.0]) rod(-.68, 2.27, z, .68, z);
+    const board = txt(1024, 176, c => { c.fillStyle = '#f0ead8'; c.fillRect(0, 0, 1024, 176); c.strokeStyle = '#1b4f97'; c.lineWidth = 14; c.strokeRect(12, 12, 1000, 152); c.fillStyle = '#101214'; c.font = '700 112px "Segoe UI",Tahoma,sans-serif'; c.textAlign = 'center'; c.direction = 'rtl'; c.fillText('القاهرة - الجيزة', 512, 124); }), bm = M(0xffffff, .55, 0, { map: board });
+    add(new T.BoxGeometry(1.16, .2, .03), [blk, blk, blk, blk, blk, bm], 0, 2.25, -1.0); add(new T.BoxGeometry(1.16, .2, .03), [blk, blk, blk, blk, bm, blk], 0, 2.25, 2.05);
+    for (const [x, z, w, h, d, k, r] of [[-.33, -.45, .56, .26, .74, 0x7a3b22, .04], [.32, -.5, .5, .32, .6, 0x3a5b45, .12], [-.3, .42, .62, .3, .7, 0x9a8648, .13], [.34, .35, .5, .22, .8, 0x2f4a63, .04], [.02, 1.3, 1.0, .28, .8, 0x8c5a2c, .13]]) { bx(w, h, d, M(k, .85), x, 2.18 + h / 2, z, r); if (r < .1) bx(.05, h + .012, d + .012, dark, x - w * .25, 2.18 + h / 2, z); }
   } else {
     // ---------- shared small cab, sitting over the front wheels ----------
     const zf = -hl + .78, zr = 1.45, R = .47, y0 = .5, cb = -hl + 1.5, wr = .37;

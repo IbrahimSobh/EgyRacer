@@ -1,5 +1,6 @@
 // The player's car: a smooth body made from a distance formula, plus lights, wing, wheels and badge.
 import * as T from 'three';
+import { plateMap } from './plate.js';
 import { LAMP } from './garage.js';
 const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ss=(a,b,x)=>{x=cl((x-a)/(b-a));return x*x*(3-2*x)},mix=(a,b,t)=>a+(b-a)*t;
 const smin=(a,b,k)=>{const h=cl(.5+.5*(b-a)/k);return mix(b,a,h)-k*h*(1-h)};
@@ -80,7 +81,7 @@ export function makeCar(color=0x76828e,front=false,metal=.62){const env={tun:{va
  const T1=txt(1024,96,c=>{c.fillStyle='#d9dde0';c.font='600 62px "Segoe UI"';c.textAlign='center';c.letterSpacing='34px';c.fillText('EGYRACER',530,70)});
  add(decal(-.36,.36,.655,.715,.010,24,3),new T.MeshStandardMaterial({map:T1,transparent:true,metalness:.3,roughness:.3})).castShadow=false;
  const pz=rearZ(0,.44)+.012;
- const pm=txt(520,112,c=>{c.fillStyle='#e9ebe6';c.fillRect(0,0,520,112);c.fillStyle='#1b3f94';c.fillRect(0,0,44,112);c.fillRect(476,0,44,112);c.fillStyle='#15171a';c.font='700 92px "Bahnschrift","Arial Narrow"';c.textAlign='center';c.fillText('EG 026 GT',260,90)});
+ const pm=plateMap();
  add(new T.BoxGeometry(.52,.115,.015),[blk,blk,blk,blk,new T.MeshStandardMaterial({map:pm,roughness:.45}),blk],0,.43,pz+.008);
  // exhausts
  for(const sx of[-1,1]){const sh=new T.Shape(),w=.105,h=.05,r=.035;sh.moveTo(-w+r,-h);sh.lineTo(w-r,-h);sh.quadraticCurveTo(w,-h,w,-h+r);sh.lineTo(w,h-r);sh.quadraticCurveTo(w,h,w-r,h);sh.lineTo(-w+r,h);sh.quadraticCurveTo(-w,h,-w,h-r);sh.lineTo(-w,-h+r);sh.quadraticCurveTo(-w,-h,-w+r,-h);

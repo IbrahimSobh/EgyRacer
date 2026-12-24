@@ -6,8 +6,8 @@ const GR = [3.2, 2.12, 1.56, 1.2, .97, .80], WR = .34, G = 9.81;
 const GIZA = Q.GIZA;                                                 // no fence there: loose sand or grass, then a bank
 const torque = r => 300 + 190 * ss(1200, 4800, r) - 90 * ss(6400, 8000, r);
 export const sideLimit = s => GIZA ? 7.7 : Q.tunnel(s) ? 6.5 : 6.95;
-// k: the vehicle's own numbers, from garage.js. stop: true while the brake lamps are on.
-export function newCar(s = Q.START, u = Q.LANES.at(-1), k = RIDES.car) { const p = Q.at(s, u); return { k, stop: false, s, u, x: p[0], y: p[1], z: p[2], h: Q.heading(s), vf: 0, vl: 0, r: 0, gear: 1, rpm: 950, rpmS: 950, thr: 0, brk: 0, st: 0, shiftT: 0, scrape: 0, slide: 0, sand: 0, roll: 0, pitch: 0, lap: 0, dist: 0, ev: [] }; }
+// k: the vehicle's own numbers, from garage.js. stop: true while the brake lamps are on. skid: how hard the tyres are screeching, from 0 to 1 (sound and marks only; it does not change the driving).
+export function newCar(s = Q.START, u = Q.LANES.at(-1), k = RIDES.car) { const p = Q.at(s, u); return { k, stop: false, s, u, x: p[0], y: p[1], z: p[2], h: Q.heading(s), vf: 0, vl: 0, r: 0, gear: 1, rpm: 950, rpmS: 950, thr: 0, brk: 0, st: 0, shiftT: 0, scrape: 0, slide: 0, lock: 0, skid: 0, sand: 0, roll: 0, pitch: 0, lap: 0, dist: 0, ev: [] }; }
 // Full steering at any speed is a share of what the tyres can hold, so a light tap always gives a light turn.
 const steerMax = (v, maxR, help, wb) => Math.min(Math.abs(v) * Math.tan(.55) / wb, maxR * (help ? mix(.94, .74, ss(18, 60, Math.abs(v))) : .94));
 export function step(c, inp, dt, help = true) {
@@ -16,6 +16,9 @@ export function step(c, inp, dt, help = true) {
   const fast = ss(14, 55, Math.abs(c.vf)), rate = inp.steer === 0 ? mix(5.5, 3.0, fast) : Math.sign(inp.steer) !== Math.sign(c.st) && c.st ? mix(7, 4.0, fast) : mix(3, 1.9, fast); c.st += cl(inp.steer - c.st, -rate * dt, rate * dt);
   c.thr += cl(inp.up - c.thr, -6 * dt, 4.5 * dt); c.brk += cl(inp.down - c.brk, -8 * dt, 6 * dt); const v = c.vf, av = Math.abs(v), rev = inp.down > .05 && v < .6;
   c.stop = inp.down > .05 && !rev || inp.up > .05 && v < -.3 || !!inp.hand && av > .3;
+  // Hard braking above 80 km/h makes the tyres screech, until the brake is let go or the vehicle has almost stopped.
+  if (v > 22.2 && (c.brk > .85 || inp.hand)) c.lock = 1; else if (c.lock && (av < 2.5 || c.brk < .5 && !inp.hand)) { c.lock = 0; if (c.k.air) c.ev.push(['air', 1]); }
+  c.skid += (c.lock * mix(.5, 1, ss(12, 48, av)) * ss(2, 8, av) * (1 - c.sand) - c.skid) * Math.min(1, dt * 14);
   // Engine and automatic gearbox
   const wheelRpm = av / WR * 60 / (2 * Math.PI) * GR[c.gear - 1] * FD; c.shiftT = Math.max(0, c.shiftT - dt); let F = 0;
   if (!rev && c.shiftT <= 0) { const hi = mix(4300, 7350, ss(.25, .95, c.thr)), lo = mix(1900, 3900, c.thr); if (wheelRpm > hi && c.gear < 6) { c.gear++; c.shiftT = .16; c.ev.push(['shift', 1]); } else if (c.gear > 1 && wheelRpm < lo && wheelRpm * GR[c.gear - 2] / GR[c.gear - 1] < hi * .92) { c.gear--; c.shiftT = .14; c.ev.push(['shift', 0]); } }
